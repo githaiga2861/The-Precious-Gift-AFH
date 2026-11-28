@@ -116,7 +116,7 @@ home = f'''
 <section class="section"><div class="wrap feature">
   <div class="f-media" data-reveal="left">
     <div class="frame archy">{img(LIVING, "The bright living room at Precious Gift with power recliners and wide-plank floors")}</div>
-    <div class="f-badge" data-reveal="up" data-draw style="--d:.4s"><div class="ico-badge">{icon("home")}</div><div><strong>Welcome home</strong><span>A real house, not a facility</span></div></div>
+    <div class="f-badge" data-reveal="up" data-draw style="--d:.4s"><div class="ico-badge">{icon("home")}</div><div><strong>Welcome home</strong><span>A true home, never an institution</span></div></div>
   </div>
   <div>
     <span class="eyebrow" data-reveal="up">Welcome to Precious Gift</span>
