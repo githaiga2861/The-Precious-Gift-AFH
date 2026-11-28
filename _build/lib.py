@@ -7,12 +7,13 @@ from icons import ICONS
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 SITE = {
-    'name': 'The Precious Gift Adult Family Home',
-    'short': 'The Precious Gift',
+    'name': 'Precious Gift Adult Family Home LLC',
+    'short': 'Precious Gift',
+    'wa': 'https://wa.me/12532178789',
     'tagline': 'Your Well-Being Is Our Priority',
     'owner': 'Winnie Hinga',
     'phone': '(253) 217-8789', 'tel': '+12532178789',
-    'email': 'winniehinga2023@gmail.com',
+    'email': 'preciousgiftadultfamilyhome@gmail.com',
     'addr1': '710 Bengal Ct', 'addr2': 'Centralia, WA 98531',
     'domain': 'preciousgiftadultfamilyhome.com',
     'maps': 'https://www.google.com/maps/search/?api=1&query=710+Bengal+Ct+Centralia+WA+98531',
@@ -96,22 +97,37 @@ def img(src, alt, cls='', eager=False, w=1200):
 
 # Photos of the home itself live in assets/img/home/. Captions are keyed by file name (without extension).
 HOME_DIR = os.path.join(ROOT, 'assets', 'img', 'home')
-CAPTIONS = {}
+CAPTIONS = {
+ '01-front-garden': ('Curb appeal in full bloom', 'Vibrant rhododendrons, a flowering dogwood and a manicured lawn welcome every visitor to our single-story brick home on Bengal Court.'),
+ '02-front-of-home': ('A gentle, accessible entrance', 'A wheelchair-friendly ramp with sturdy cedar rails leads to the front door, framed by blossoms and soft greenery, so arriving home is always easy.'),
+ '03-living-room': ('Bright, airy living room', 'Blush-toned walls, wide-plank floors and plush power recliners create a calm, uncluttered space for conversation, favorite shows and family visits.'),
+ '04-family-lounge': ('Room to relax together', 'The spacious open lounge flows straight into the dining room, keeping every resident close to the warmth and activity at the heart of the home.'),
+ '05-dining-room': ('The family dining table', 'Home-cooked meals are shared around one table, with clearly marked exits and fire-safety equipment always close at hand.'),
+ '06-kitchen': ('A spotless home kitchen', 'Our fully equipped kitchen is where fresh, balanced meals are prepared every day, tailored to each resident\'s tastes and dietary needs.'),
+ '07-bedroom': ('Serene private bedroom', 'Natural light, crisp white linens and quiet surroundings: every bedroom is prepared to feel restful, personal and safe from the first night.'),
+ '08-back-patio': ('Covered back patio', 'A sheltered outdoor dining spot overlooking a lush, fenced lawn, perfect for morning coffee, fresh air and long summer afternoons.'),
+ '09-back-deck': ('Secure, fenced back deck', 'A level concrete deck with solid cedar railings lets residents enjoy sunshine and tree-top views in complete safety.'),
+}
 def home_photos():
+    """[(path, title, comment)] for every photo in assets/img/home/, in file-name order."""
     if not os.path.isdir(HOME_DIR):
         return []
-    files = sorted(f for f in os.listdir(HOME_DIR) if f.lower().endswith(('.jpg', '.jpeg', '.png', '.webp')))
     out = []
-    for f in files:
+    for f in sorted(os.listdir(HOME_DIR)):
+        if not f.lower().endswith(('.jpg', '.jpeg', '.png', '.webp')): continue
         stem = os.path.splitext(f)[0]
-        cap = CAPTIONS.get(stem) or re.sub(r'^\d+[-_ ]*', '', stem).replace('-', ' ').replace('_', ' ').strip().capitalize()
-        out.append(('assets/img/home/' + f, cap))
+        t, c = CAPTIONS.get(stem, (re.sub(r'^\d+[-_ ]*', '', stem).replace('-', ' ').capitalize(), ''))
+        out.append(('assets/img/home/' + f, t, c))
     return out
+
+def H(name):
+    return 'assets/img/home/' + name + '.jpg'
 
 def home_photo(i, fallback):
     """The i-th photo of the home, or a stock fallback until real photos are added."""
     p = home_photos()
     return p[i % len(p)][0] if p else fallback
+
 
 # ───────────── Components ─────────────
 def card(title, text, image, alt, ico, href=None, link='Learn more', tag=None, d=0):
@@ -213,19 +229,21 @@ def drawer_links(active):
         else: flat.append((label, href, ic))
     return ''.join(f'<a href="{h}"{" aria-current=page" if h == active else ""}>{sicon(i)}{l}</a>' for l, h, i in flat)
 
+WA_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 2.5a9.5 9.5 0 0 0-8.2 14.3L2.5 21.5l4.8-1.3A9.5 9.5 0 1 0 12 2.5z"/><path fill="currentColor" d="M8.7 7.7c.2-.4.4-.4.7-.4h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .6l-.5.7c-.1.2-.2.4 0 .6.4.8 1 1.5 1.7 2.1.7.6 1.4.9 1.8 1.1.2.1.4.1.6-.1l.7-.9c.2-.2.4-.2.6-.1l1.8.9c.2.1.4.2.4.4.1.3 0 1.2-.5 1.7-.5.5-1.3.9-2.1.8-.8 0-2.6-.6-4.3-2.2-1.7-1.6-2.6-3.4-2.8-4.2-.2-.8.1-1.7.4-2z"/></svg>'
+
 def quick_links(cls=''):
-    items = [('phone', 'tel:' + S['tel'], 'Call us'), ('chat', 'sms:' + S['tel'], 'Text us'), ('mail', 'mailto:' + S['email'], 'Email us'), ('pin', S['maps'], 'Get directions')]
+    items = [(sicon('phone'), 'tel:' + S['tel'], 'Call us', False), (WA_SVG, S['wa'], 'Message us on WhatsApp', True), (sicon('mail'), 'mailto:' + S['email'], 'Email us', False)]
     out = []
-    for i, (k, h, l) in enumerate(items):
-        ext = ' target="_blank" rel="noopener"' if h.startswith('http') else ''
+    for i, (svg, h, l, ext) in enumerate(items):
+        e = ' target="_blank" rel="noopener"' if ext else ''
         rv = f' data-reveal="zoom" style="--d:{i*0.08:.2f}s"' if cls == 'lg' else ''
-        out.append(f'<a href="{h}" aria-label="{l}"{ext}{rv}>{sicon(k)}</a>')
+        out.append(f'<a href="{h}" aria-label="{l}"{e}{rv}>{svg}</a>')
     return f'<div class="social {cls}">{"".join(out)}</div>'
 
 def layout(slug, title, desc, content):
-    full = title if slug == 'index.html' else f'{title} | The Precious Gift Adult Family Home'
+    full = title if slug == 'index.html' else f'{title} | Precious Gift Adult Family Home'
     canon = 'https://' + S['domain'] + ('/' if slug == 'index.html' else '/' + slug[:-5])
-    schema = ('{"@context":"https://schema.org","@type":"LocalBusiness","name":"The Precious Gift Adult Family Home",'
+    schema = ('{"@context":"https://schema.org","@type":"LocalBusiness","name":"Precious Gift Adult Family Home LLC",'
               '"description":"Licensed adult family home in Centralia, Washington",'
               f'"telephone":"{S["tel"]}","email":"{S["email"]}","url":"https://{S["domain"]}/",'
               f'"image":"https://{S["domain"]}/assets/img/logo.png",'
@@ -248,7 +266,7 @@ def layout(slug, title, desc, content):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
 <script type="application/ld+json">{schema}</script>
 </head>
@@ -256,14 +274,14 @@ def layout(slug, title, desc, content):
 <a class="skip" href="#main">Skip to content</a>
 <div class="progress" aria-hidden="true"></div>
 <div class="topbar"><div class="wrap">
-  <div class="tb-left"><a href="tel:{S['tel']}">{sicon('phone')}{S['phone']}</a><span class="tb-tag">{heart_svg('tb-h')}{S['tagline']}</span></div>
+  <div class="tb-left"><a href="tel:{S['tel']}">{sicon('phone')}{S['phone']}</a><a href="{S['wa']}" target="_blank" rel="noopener">{WA_SVG}WhatsApp</a><span class="tb-tag">{heart_svg('tb-h')}{S['tagline']}</span></div>
   <div class="tb-right">
     <a class="tb-extra" href="mailto:{S['email']}">{sicon('mail')}{S['email']}</a>
     <a class="tb-extra" href="{S['maps']}" target="_blank" rel="noopener">{sicon('pin')}{S['addr1']}, Centralia</a>
   </div>
 </div></div>
 <header class="site-header"><div class="wrap">
-  <a class="brand" href="index.html" aria-label="The Precious Gift Adult Family Home, home page"><img src="assets/img/logo.png" alt="The Precious Gift Adult Family Home logo" width="414" height="328"></a>
+  <a class="brand" href="index.html" aria-label="Precious Gift Adult Family Home, home page"><img src="assets/img/logo.png" alt="Precious Gift Adult Family Home logo" width="784" height="572"></a>
   <nav aria-label="Main">{nav_html(slug)}</nav>
   <div class="header-cta">
     {btn('Schedule a Tour', 'contact.html')}
@@ -273,7 +291,7 @@ def layout(slug, title, desc, content):
 <div class="drawer">
   <div class="scrim" data-menu-close></div>
   <div class="panel" role="dialog" aria-label="Menu">
-    <div class="panel-top"><img src="assets/img/logo.png" alt="The Precious Gift Adult Family Home"><button class="panel-close" type="button" aria-label="Close menu" data-menu-close>{sicon('x')}</button></div>
+    <div class="panel-top"><img src="assets/img/logo.png" alt="Precious Gift Adult Family Home"><button class="panel-close" type="button" aria-label="Close menu" data-menu-close>{sicon('x')}</button></div>
     <nav>{drawer_links(slug)}</nav>
     <div class="panel-foot">{btn('Schedule a Tour', 'contact.html')}{btn('Call ' + S['phone'], 'tel:' + S['tel'], 'line', 'phone')}{quick_links()}</div>
   </div>
@@ -284,7 +302,7 @@ def layout(slug, title, desc, content):
 <footer class="footer">{wave('wave f-wave')}<div class="f-glow" aria-hidden="true"></div><div class="wrap">
   <div class="f-grid">
     <div class="f-brand" data-reveal="up">
-      <div class="f-logo"><img src="assets/img/logo.png" alt="The Precious Gift Adult Family Home logo" loading="lazy"></div>
+      <div class="f-logo"><img src="assets/img/logo.png" alt="Precious Gift Adult Family Home logo" loading="lazy"></div>
       <p>A Washington State licensed adult family home in Centralia, where every resident is cared for with patience, dignity and the warmth of family.</p>
       {quick_links('lg')}
     </div>
@@ -296,14 +314,15 @@ def layout(slug, title, desc, content):
       <li>{sicon('pin')}<a href="{S['maps']}" target="_blank" rel="noopener">{S['addr1']}<br>{S['addr2']}</a></li>
       <li>{sicon('phone')}<a href="tel:{S['tel']}">{S['phone']}</a></li>
       <li>{sicon('mail')}<a href="mailto:{S['email']}">{S['email']}</a></li>
+      <li>{WA_SVG}<a href="{S['wa']}" target="_blank" rel="noopener">WhatsApp us</a></li>
       <li>{sicon('clock')}<span>Caregivers on site 24/7<br>Tours by appointment</span></li></ul>
-      <div class="f-map"><iframe title="Map showing The Precious Gift Adult Family Home in Centralia, WA" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="{S['embed']}"></iframe></div></div>
+      <div class="f-map"><iframe title="Map showing Precious Gift Adult Family Home in Centralia, WA" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="{S['embed']}"></iframe></div></div>
   </div>
-  <div class="f-bottom"><span>&copy; <span data-year>2026</span> The Precious Gift Adult Family Home. All rights reserved.</span><span>Licensed by Washington State DSHS &middot; Centralia, Lewis County</span></div>
+  <div class="f-bottom"><span>&copy; <span data-year>2026</span> Precious Gift Adult Family Home LLC. All rights reserved.</span><span>Licensed by Washington State DSHS &middot; Centralia, Lewis County</span></div>
 </div></footer>
 <nav class="mbar" aria-label="Quick actions">
   <a href="tel:{S['tel']}">{sicon('phone')}Call</a>
-  <a href="sms:{S['tel']}">{sicon('chat')}Text</a>
+  <a href="{S['wa']}" target="_blank" rel="noopener">{WA_SVG}WhatsApp</a>
   <a class="go" href="contact.html">{sicon('calendar')}Book a Tour</a>
 </nav>
 <button class="totop" type="button" aria-label="Back to top"><svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" pathLength="1"/></svg>{sicon('up')}</button>

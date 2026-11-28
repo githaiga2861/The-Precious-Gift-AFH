@@ -1,5 +1,5 @@
 from lib import *
-from pages_a import (HOME1, HOME2, S_CALL, MEMORY, NURSE, LAUGH, COUPLE, KNIT, HANDS, PERSONAL, P_WACARES)
+from pages_a import (HOME1, HOME2, S_CALL, MEMORY, NURSE, LAUGH, COUPLE, KNIT, HANDS, PERSONAL, FRONT, RAMP, LIVING, LOUNGE, DINING, KITCHEN, BEDROOM, PATIO, DECK)
 
 FAQ_HERO='1581579438930-a0269719fde7'; RES_HERO='1782248411973-c7b0ed450f5a'
 A_AFH='1658632302217-984d432b4d38'; A_CHOOSE='1603796846097-bee99e4a601f'; A_PAY='1521791055366-0d553872125f'
@@ -45,16 +45,18 @@ FAQ_GROUPS = [
   ("What is an adult family home?","An adult family home (AFH) is a residential home licensed by Washington State DSHS to provide room, board, personal care and supervision to a small number of adults. It offers the safety of professional care with the feel of a real home."),
   ("Where are you located?",f"We are at {S['addr1']}, {S['addr2']}, in a quiet residential neighborhood in Lewis County."),
   ("How many residents live in the home?","Adult family homes in Washington care for a small number of residents, which means more personal attention for each person. Call us for current room availability."),
-  ("Are you licensed?","Yes. The Precious Gift is licensed by the Washington State Department of Social and Health Services (DSHS) as an adult family home. You can look up any licensed home, including ours, on the DSHS Adult Family Home Locator.")]),
+  ("What is the home like?","A bright, single-story home with a ramp entrance, open living and dining areas, a spotless kitchen, peaceful bedrooms, a covered patio and a fenced back deck. See Our Home for photos."),
+  ("Are you licensed?","Yes. Precious Gift is licensed by the Washington State Department of Social and Health Services (DSHS) as an adult family home. You can look up any licensed home, including ours, on the DSHS Adult Family Home Locator.")]),
  ("Care &amp; daily life", [
   ("What kind of care do you provide?","Personal care (bathing, dressing, toileting, mobility), medication management, home-cooked meals, memory support, health coordination, housekeeping, laundry and companionship. See Our Services for details."),
   ("Is a caregiver there overnight?","Yes. Caregivers are in the home 24 hours a day, seven days a week."),
   ("Do you care for people with dementia?","Yes. We support residents living with memory loss through calm routines, gentle reminders and patient redirection. Talk with us about your loved one's specific needs."),
+  ("What specialized care do you offer?","Our specialized care programs support adults living with dementia, mental health conditions, developmental disabilities and HIV/AIDS, as well as residents recovering after illness or a hospital stay."),
   ("Can you handle special diets?","Yes. Meals are cooked in the home and planned around preferences and doctor-ordered diets such as diabetic, low-sodium or soft foods."),
   ("How do you work with doctors and hospice?","We coordinate with physicians, pharmacies, home health and hospice teams, and we keep families informed about changes.")]),
  ("Costs &amp; admission", [
   ("How much does it cost?","Rates depend on the level of care your loved one needs. Call us for a clear explanation, and ask for our Disclosure of Charges (DSHS form 15-449), which lists our rates and services."),
-  ("Do you accept Medicaid?","Many families use Washington Medicaid long-term care programs to pay for adult family home care. Call us to confirm whether we can accept Medicaid for your loved one and whether a Medicaid room is available."),
+  ("What insurance do you accept?","We accept major long-term care insurance, including Regence and Premera, as well as Medicaid waiver programs, VA and Vet-Assist programs and private pay. Call us and we will confirm your coverage."),
   ("How quickly can someone move in?","It depends on availability and paperwork, but we move as quickly as safely possible. Call us to discuss your timeline."),
   ("What do we need for admission?","Usually a DSHS assessment, physician orders, a medication list, insurance information and any power of attorney or guardianship documents. See How It Works.")]),
  ("Visiting &amp; family", [
@@ -90,14 +92,14 @@ careers = page_hero("Careers","Join our team","Do work that <em>truly matters</e
 ''' + cta("Ready to apply?","Send your resume to " + S['email'] + " or call us. We'd love to meet you.",LAUGH,"Two women laughing together")
 
 # ───────────────────────── CONTACT ─────────────────────────
-contact = page_hero("Contact","Contact &amp; tours","We'd love to <em>hear from you</em>","Call, text, email or send the form below to book a tour. We will get back to you as soon as we can.",CONTACT_HERO,"An elderly couple waving hello") + f'''
+contact = page_hero("Contact","Contact &amp; tours","We'd love to <em>hear from you</em>","Call, WhatsApp, email or send the form below to book a tour. We will get back to you as soon as we can.",RAMP,"The welcoming front entrance of Precious Gift") + f'''
 <section class="section"><div class="wrap contact-grid">
   <div>
     <span class="eyebrow" data-reveal="up">Get in touch</span>
     <h2 data-split style="margin:14px 0 26px">Talk to a <em>real person</em></h2>
     <div class="c-cards">
       <a class="c-card" href="tel:{S['tel']}" data-reveal="up" data-draw><div class="ico-badge">{icon("phone")}</div><div><small>Call</small><b>{S['phone']}</b><p>The quickest way to reach us</p></div></a>
-      <a class="c-card" href="sms:{S['tel']}" data-reveal="up" data-draw style="--d:.08s"><div class="ico-badge">{icon("chat")}</div><div><small>Text</small><b>{S['phone']}</b><p>Send a message anytime</p></div></a>
+      <a class="c-card" href="{S['wa']}" target="_blank" rel="noopener" data-reveal="up" data-draw style="--d:.08s"><div class="ico-badge wa">{WA_SVG}</div><div><small>WhatsApp</small><b>{S['phone']}</b><p>Message us anytime</p></div></a>
       <a class="c-card" href="mailto:{S['email']}" data-reveal="up" data-draw style="--d:.16s"><div class="ico-badge">{icon("mail")}</div><div><small>Email</small><b>{S['email']}</b><p>For documents and detailed questions</p></div></a>
       <a class="c-card" href="{S['maps']}" target="_blank" rel="noopener" data-reveal="up" data-draw style="--d:.24s"><div class="ico-badge">{icon("pin")}</div><div><small>Visit</small><b>{S['addr1']}</b><p>{S['addr2']} &middot; Tours by appointment</p></div></a>
     </div>
@@ -120,7 +122,7 @@ contact = page_hero("Contact","Contact &amp; tours","We'd love to <em>hear from 
   </form>
 </div></section>
 <section class="section" style="padding-top:0"><div class="wrap">
-  <div class="map" data-reveal="zoom"><iframe title="Map of The Precious Gift Adult Family Home, 710 Bengal Ct, Centralia WA" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="{S['embed']}"></iframe></div>
+  <div class="map" data-reveal="zoom"><iframe title="Map of Precious Gift Adult Family Home, 710 Bengal Ct, Centralia WA" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="{S['embed']}"></iframe></div>
 </div></section>
 '''
 
@@ -191,7 +193,7 @@ ARTICLES = {
 <h2>Review regularly</h2>
 <p>Ask the doctor or pharmacist to review all medications at least once a year, or whenever a new one is added. Sometimes medications can be reduced or stopped safely.</p>
 <h2>How we help</h2>
-<p>At The Precious Gift, medications are given as prescribed, recorded every day, and coordinated with pharmacies and physicians, so families have one less thing to worry about.</p>
+<p>At Precious Gift, medications are given as prescribed, recorded every day, and coordinated with pharmacies and physicians, so families have one less thing to worry about.</p>
 ''',
 'guide-making-the-move.html': '''
 <p class="lead">Moving into a new home is a big change for anyone. With preparation and patience, most people settle in well within the first few weeks.</p>
@@ -218,14 +220,14 @@ def guide_page(i):
     body = re.sub(r'<(h2|p|ul|ol|h3)\b', r'<\1 data-reveal="up"', body)
     return hero + f'''
 <section class="section"><div class="wrap"><article class="article">{body}
-  <div style="margin-top:40px">{hint("Questions about your situation?", "Call The Precious Gift at " + S["phone"] + ". We are happy to help, even if you are just starting to explore options.")}</div>
+  <div style="margin-top:40px">{hint("Questions about your situation?", "Call Precious Gift at " + S["phone"] + ". We are happy to help, even if you are just starting to explore options.")}</div>
 </article></div></section>
 <section class="section tint related"><div class="wrap">{sec_head("Keep reading","More <em>guides</em>")}<div class="grid g3">{relc}</div></div></section>
 '''
 
 PAGES_B = [
  ('resources.html','Guides & Resources','Guides for families about adult family homes, paying for care, dementia and medication safety in Washington State.',resources),
- ('faqs.html','FAQs','Answers to common questions about The Precious Gift Adult Family Home in Centralia, WA: care, cost, visiting and moving in.',faqs),
- ('careers.html','Careers','Caregiver jobs at The Precious Gift Adult Family Home in Centralia, Washington.',careers),
- ('contact.html','Contact & Tours','Call (253) 217-8789, text or email The Precious Gift to book a tour of our adult family home at 710 Bengal Ct, Centralia, WA.',contact),
+ ('faqs.html','FAQs','Answers to common questions about Precious Gift Adult Family Home in Centralia, WA: care, cost, visiting and moving in.',faqs),
+ ('careers.html','Careers','Caregiver jobs at Precious Gift Adult Family Home in Centralia, Washington.',careers),
+ ('contact.html','Contact & Tours','Call or WhatsApp (253) 217-8789, or email Precious Gift to book a tour of our adult family home at 710 Bengal Ct, Centralia, WA.',contact),
 ] + [(g[0], g[1], g[2], guide_page(i)) for i, g in enumerate(GUIDES)]

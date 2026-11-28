@@ -1,4 +1,4 @@
-/* The Precious Gift Adult Family Home — public website interactions */
+/* Precious Gift Adult Family Home — public website interactions */
 (function () {
   'use strict';
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -167,7 +167,7 @@
       var data = { name: name, phone: phone, email: email, inquiring_for: v('who'), care_interest: v('interest'),
         preferred_tour_time: v('when'), message: v('message'), _subject: 'Tour request from ' + name + ' (website)', _template: 'table', _captcha: 'false' };
       btn.disabled = true; btn.style.opacity = '.7';
-      fetch('https://formsubmit.co/ajax/winniehinga2023@gmail.com', {
+      fetch('https://formsubmit.co/ajax/preciousgiftadultfamilyhome@gmail.com', {
         method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data)
       }).then(function (r) { return r.json(); }).then(function (j) {
         if (!j || String(j.success) !== 'true') throw new Error('not sent');
@@ -177,12 +177,23 @@
       }).catch(function () {
         var lines = ['Name: ' + name, 'Phone: ' + phone, 'Email: ' + email, 'Inquiring for: ' + (v('who') || '-'),
           'Care interest: ' + (v('interest') || '-'), 'Preferred tour time: ' + (v('when') || '-'), '', v('message')];
-        window.location.href = 'mailto:winniehinga2023@gmail.com?subject=' + encodeURIComponent('Tour request from ' + name) + '&body=' + encodeURIComponent(lines.join('\n'));
+        window.location.href = 'mailto:preciousgiftadultfamilyhome@gmail.com?subject=' + encodeURIComponent('Tour request from ' + name) + '&body=' + encodeURIComponent(lines.join('\n'));
         ok.textContent = 'Your email app has opened with your message ready. Press send there, or call us at (253) 217-8789.';
         ok.style.display = 'block';
       }).then(function () { btn.disabled = false; btn.style.opacity = ''; });
     });
   }
+
+  /* Hero slideshow */
+  $$('[data-slides]').forEach(function (box) {
+    var sl = $$('.slide', box), dt = $$('.dots i', box), k = 0;
+    if (sl.length < 2 || reduce) return;
+    setInterval(function () {
+      sl[k].classList.remove('on'); if (dt[k]) dt[k].classList.remove('on');
+      k = (k + 1) % sl.length;
+      sl[k].classList.add('on'); if (dt[k]) dt[k].classList.add('on');
+    }, 5000);
+  });
 
   /* Keep the hero name on one line */
   function fitName() {
