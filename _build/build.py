@@ -13,9 +13,11 @@ def clean_links(html):
         return f'href="{"/" if name == "index" else name}{anchor}"'
     return re.sub(r'href="([a-z0-9-]+)\.html(#[^"]*)?"', rep, html)
 
+PREVIEW = os.environ.get('PREVIEW') == '1'
 for slug, title, desc, content in PAGES_A + PAGES_B:
     with open(os.path.join(ROOT, slug), 'w', encoding='utf-8') as f:
-        f.write(clean_links(layout(slug, title, desc, content)))
+        out = layout(slug, title, desc, content)
+        f.write(out.replace('href="staff/"', 'href="staff/index.html"') if PREVIEW else clean_links(out))
     print('built', slug)
 
 urls = ['/' if s == 'index.html' else '/' + s[:-5] for s, *_ in PAGES_A + PAGES_B]
