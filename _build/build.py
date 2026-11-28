@@ -1,4 +1,4 @@
-"""Builds every public page of preciousgiftadultfamilyhome.com.  Usage: python3 _build/build.py
+"""Builds every public page of preciousgiftadultfamilyhomellc.com.  Usage: python3 _build/build.py
 Photos of the home go in assets/img/home/ (they appear in the gallery automatically, in file-name order)."""
 import os, sys, re
 sys.path.insert(0, os.path.dirname(__file__))
@@ -21,4 +21,4 @@ for slug, title, desc, content in PAGES_A + PAGES_B:
 urls = ['/' if s == 'index.html' else '/' + s[:-5] for s, *_ in PAGES_A + PAGES_B]
 with open(os.path.join(ROOT, 'sitemap.xml'), 'w') as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-            + ''.join(f'  <url><loc>https://preciousgiftadultfamilyhome.com{u}</loc></url>\n' for u in urls) + '</urlset>\n')
+            + ''.join(f'  <url><loc>https://preciousgiftadultfamilyhomellc.com{u}</loc></url>\n' for u in urls) + '</urlset>\n')

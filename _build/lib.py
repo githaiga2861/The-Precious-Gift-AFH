@@ -1,4 +1,4 @@
-"""Shared template, components and animated SVGs for preciousgiftadultfamilyhome.com.
+"""Shared template, components and animated SVGs for preciousgiftadultfamilyhomellc.com.
 Run  python3 _build/build.py  from the repo root to regenerate every public page.
 """
 import re, html, os
@@ -15,7 +15,7 @@ SITE = {
     'phone': '(253) 217-8789', 'tel': '+12532178789',
     'email': 'preciousgiftadultfamilyhome@gmail.com',
     'addr1': '710 Bengal Ct', 'addr2': 'Centralia, WA 98531',
-    'domain': 'preciousgiftadultfamilyhome.com',
+    'domain': 'preciousgiftadultfamilyhomellc.com',
     'maps': 'https://www.google.com/maps/search/?api=1&query=710+Bengal+Ct+Centralia+WA+98531',
     'embed': 'https://maps.google.com/maps?q=710%20Bengal%20Ct%2C%20Centralia%2C%20WA%2098531&z=14&output=embed',
 }

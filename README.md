@@ -1,6 +1,6 @@
 # Precious Gift Adult Family Home LLC — website
 
-Public website for **preciousgiftadultfamilyhome.com** (710 Bengal Ct, Centralia, WA), hosted on GitHub Pages.
+Public website for **preciousgiftadultfamilyhomellc.com** (710 Bengal Ct, Centralia, WA), hosted on GitHub Pages.
 
 - Pages are generated from `_build/` — edit the Python files there, then run `python3 _build/build.py` from the repo root.
 - Styles: `assets/site.css` · Interactions/animations: `assets/site.js` · Logo: `assets/img/logo.png`
@@ -9,5 +9,5 @@ Public website for **preciousgiftadultfamilyhome.com** (710 Bengal Ct, Centralia
 - The CareDesk care management system (staff login) lives in `/staff/` and is linked from the footer.
 
 ## Domain (Spaceship DNS)
-In GitHub: Settings → Pages → Source `main` / root, custom domain `preciousgiftadultfamilyhome.com`, then Enforce HTTPS.
+In GitHub: Settings → Pages → Source `main` / root, custom domain `preciousgiftadultfamilyhomellc.com`, then Enforce HTTPS.
 At Spaceship add: A records `@` → 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153 and CNAME `www` → `githaiga2861.github.io`.
