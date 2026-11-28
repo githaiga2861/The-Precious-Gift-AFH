@@ -1,53 +1,13 @@
-# The Precious Gift Adult Family Home
+# The Precious Gift Adult Family Home — website
 
-CareDesk Home system generated on 2026-06-23T14:16:03.390Z.
-Client ID: `cd_home_7835`
+Public website for **preciousgiftadultfamilyhome.com** (710 Bengal Ct, Centralia, WA), hosted on GitHub Pages.
 
-This is a ready-to-deploy Adult Family Home management system.
-The Supabase project URL and anon key are already injected into `signin.html`.
-**No build step is required.** Push and deploy.
+- Pages are generated from `_build/` — edit the Python files there, then run `python3 _build/build.py` from the repo root.
+- Styles: `assets/site.css` · Interactions/animations: `assets/site.js` · Logo: `assets/img/logo.png`
+- **Gallery photos:** drop .jpg files into `assets/img/home/` (e.g. `01-front.jpg`, `02-living-room.jpg`) and rebuild. They appear in the gallery in file-name order and replace the stock photos on the home page.
+- The tour form emails winniehinga2023@gmail.com through FormSubmit. The first submission sends a one-time activation email to that inbox that must be confirmed.
+- The CareDesk care management system (staff login) lives in `/staff/` and is linked from the footer.
 
-## Deploy on Vercel (recommended — fastest, free)
-
-1. Push this folder to a new GitHub repository.
-2. Go to **vercel.com → New Project → Import** your repository.
-3. Vercel auto-detects a static site. Click **Deploy** — no settings to change.
-   (`vercel.json` is already included and handles all routing.)
-4. Your app is live at `https://your-repo-name.vercel.app` in about 30 seconds.
-
-## Deploy on GitHub Pages (alternative)
-
-1. Push this folder to a new GitHub repository.
-2. **Settings → Pages → Source: Deploy from branch `main` → root `/` → Save.**
-3. Your app will be live at `https://username.github.io/repo-name` in ~1 minute.
-
-## Supabase setup (required for both deploy options)
-
-1. Open your Supabase project at **supabase.com**.
-2. **SQL Editor → New query** → paste and run the CareDesk Home schema
-   (copy from CareDesk Pro → Settings → Client schemas → CareDesk AFH Home).
-3. The admin login credentials are already baked in from your onboarding answers.
-4. Sign in at your deployment URL and verify all modules load.
-
-## After deployment
-
-5. Set up the Lemon Squeezy subscription for this client.
-6. Update the **System URL** in the CareDesk Pro Client CRM.
-
-## Files in this repo
-
-| File | Purpose |
-|------|---------|
-| `index.html` | HTML shell — layout, modals, and page structure. |
-| `app.css` | All styles — edit brand colours, fonts, and layout here. |
-| `app.js` | All application logic — Supabase calls, forms, reports, charts. |
-| `manifest.json` | PWA manifest — enables "Add to Home Screen" on mobile devices. |
-| `vercel.json` | Vercel routing config — already set up, nothing to change. |
-| `.gitignore` | Keeps secrets and OS files out of version control. |
-| `onboarding.json` | Business details record from the onboarding wizard (no passwords). |
-| `assets/logo.png` | Brand logo (replace with the real logo file before deploying). |
-
-## Managed by
-
-CareDesk Pro operator: Winnie Hinga · winniehinga2023@gmail.com
-Billing: winniehinga2023@gmail.com
+## Domain (Spaceship DNS)
+In GitHub: Settings → Pages → Source `main` / root, custom domain `preciousgiftadultfamilyhome.com`, then Enforce HTTPS.
+At Spaceship add: A records `@` → 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153 and CNAME `www` → `githaiga2861.github.io`.
