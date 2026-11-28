@@ -222,12 +222,18 @@ def nav_html(active):
             out.append(f'<li><a href="{href}"{" aria-current=page" if href == active else ""}>{label}</a></li>')
     return '<ul class="nav">' + ''.join(out) + '</ul>'
 
+DRAWER_LABELS = {
+  'index.html': 'Welcome', 'about.html': 'Story', 'services.html': 'Care Options',
+  'how-it-works.html': 'Steps to Begin', 'payment.html': 'Insurance & Enrollment', 'our-home.html': 'Home Gallery',
+  'resources.html': 'Tips & Insights', 'faqs.html': 'Questions', 'careers.html': 'Vacancies', 'contact.html': 'Connect',
+}
+
 def drawer_links(active):
     flat = []
     for label, href, ic, kids in NAV:
         if kids: flat += [(l, h, i) for l, h, i in kids]
         else: flat.append((label, href, ic))
-    return ''.join(f'<a href="{h}"{" aria-current=page" if h == active else ""}>{sicon(i)}{l}</a>' for l, h, i in flat)
+    return ''.join(f'<a href="{h}"{" aria-current=page" if h == active else ""}>{sicon(i)}{html.escape(DRAWER_LABELS.get(h, l))}</a>' for l, h, i in flat)
 
 WA_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 2.5a9.5 9.5 0 0 0-8.2 14.3L2.5 21.5l4.8-1.3A9.5 9.5 0 1 0 12 2.5z"/><path fill="currentColor" d="M8.7 7.7c.2-.4.4-.4.7-.4h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .6l-.5.7c-.1.2-.2.4 0 .6.4.8 1 1.5 1.7 2.1.7.6 1.4.9 1.8 1.1.2.1.4.1.6-.1l.7-.9c.2-.2.4-.2.6-.1l1.8.9c.2.1.4.2.4.4.1.3 0 1.2-.5 1.7-.5.5-1.3.9-2.1.8-.8 0-2.6-.6-4.3-2.2-1.7-1.6-2.6-3.4-2.8-4.2-.2-.8.1-1.7.4-2z"/></svg>'
 
