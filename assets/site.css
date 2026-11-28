@@ -644,3 +644,6 @@ h1,h2{letter-spacing:-.015em}
 @media (max-width:1024px){.progs,.ggrid{grid-template-columns:repeat(2,1fr)}.gs{grid-template-columns:1fr;gap:50px}.gs::before{display:none}}
 @media (max-width:720px){.progs,.ggrid{grid-template-columns:1fr}.ps-item{width:220px;height:300px}.cover-band{padding:54px 22px}.ggrid{gap:22px}}
 .ggrid figcaption{font-weight:400}
+/* Top bar: white text, coral heart */
+.topbar,.topbar a,.topbar a:hover,.tb-tag{color:#fff}
+.topbar a:hover{opacity:.85}
