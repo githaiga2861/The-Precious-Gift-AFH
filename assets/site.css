@@ -676,7 +676,8 @@ h1,h2{letter-spacing:-.015em}
 .lights i{position:relative;flex:0 0 30px;height:7px;border-bottom:1.5px solid rgba(38,74,52,.8);border-radius:0 0 50% 50%}
 .season-newyear .lights i{border-bottom-color:rgba(150,120,55,.75)}
 .lights i::before{content:"";position:absolute;left:50%;top:6px;width:3px;height:2px;margin-left:-1.5px;background:#2b3b30;border-radius:1px}
-.lights i::after{content:"";position:absolute;left:50%;top:8px;width:5px;height:7px;margin-left:-2.5px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:var(--c);box-shadow:0 0 5px 1px var(--c);animation:twinkle var(--tw) ease-in-out var(--dl) infinite alternate}
+.lights i::after{content:"";position:absolute;left:50%;top:8px;width:5px;height:7px;margin-left:-2.5px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:var(--c);opacity:.35;box-shadow:0 0 1px 0 var(--c);animation:chase 3s ease-in-out var(--dl) infinite}
+@keyframes chase{0%,100%{opacity:.35;box-shadow:0 0 1px 0 var(--c)}12%{opacity:1;box-shadow:0 0 7px 2px var(--c)}30%{opacity:.35;box-shadow:0 0 1px 0 var(--c)}}
 @keyframes twinkle{from{opacity:1}to{opacity:.35;box-shadow:0 0 1px 0 var(--c)}}
 
 .flurry{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
