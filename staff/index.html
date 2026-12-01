@@ -93,6 +93,14 @@ main{max-width:1180px;margin:0 auto;padding:24px 20px 60px}
 .setup{max-width:720px}
 .setup ol{padding-left:20px}.setup li{margin-bottom:8px}
 
+.modal{position:fixed;inset:0;z-index:50;background:rgba(94,31,45,.45);backdrop-filter:blur(4px);display:grid;place-items:center;padding:20px}
+.mcard{width:min(380px,100%);background:#fff;border-radius:24px;padding:30px 26px;text-align:center;box-shadow:var(--shadow)}
+.mcard .bell{font-size:2.4rem;animation:ring 1.2s ease 2}
+.mcard h2{font-size:1.5rem;margin:6px 0 8px}
+.mcard p{margin:0 0 20px;color:var(--ink3);font-size:.95rem}
+.mcard .btn{width:100%;justify-content:center;padding:13px;margin-top:8px}
+@keyframes ring{0%,100%{transform:rotate(0)}20%{transform:rotate(18deg)}40%{transform:rotate(-14deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}
+#b-install-big{width:100%;justify-content:center;padding:15px;font-size:1rem}
 .nstate{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:12px;background:var(--blush);font-weight:600;color:var(--ink)}
 .nstate.on{background:#ecfdf3;color:#067647}.nstate.off{background:#fff6e6;color:#93370d}
 .nudge{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:18px;border-radius:14px;background:linear-gradient(135deg,#fff,#fff0f0);border:1px solid var(--rose);font-weight:600;color:var(--wine)}
@@ -106,6 +114,30 @@ code{background:var(--blush);padding:2px 6px;border-radius:6px;font-size:.85em}
 </style>
 </head>
 <body>
+
+<!-- Install (opened from preciousgiftadultfamilyhomellc.com/app) -->
+<section class="login hide" id="v-install">
+  <div class="lcard">
+    <img src="icon-192.png" alt="" style="height:96px;border-radius:24px;box-shadow:var(--shadow)">
+    <h1>PG Office</h1>
+    <p>The Precious Gift back office, with instant alerts for every new tour request.</p>
+    <button class="btn main" id="b-install-big" type="button" disabled>⤓ Install app</button>
+    <div class="msg ok hide" id="inst-ok"></div>
+    <div class="msg err hide" id="inst-hint"></div>
+    <p style="margin:18px 0 0"><a href="#" id="inst-skip" style="font-size:.88rem">Continue without installing</a></p>
+  </div>
+</section>
+
+<!-- Ask for alerts (only if the phone did not show its own pop-up) -->
+<div class="modal hide" id="m-alerts" role="dialog" aria-modal="true" aria-labelledby="m-alerts-h">
+  <div class="mcard">
+    <div class="bell">🔔</div>
+    <h2 id="m-alerts-h">Get instant alerts?</h2>
+    <p>We'll notify this phone the moment a family sends a tour request, even when the app is closed.</p>
+    <button class="btn main" id="m-allow" type="button">Allow alerts</button>
+    <button class="btn" id="m-later" type="button">Not now</button>
+  </div>
+</div>
 
 <!-- Login -->
 <section class="login hide" id="v-login">
@@ -265,7 +297,7 @@ code{background:var(--blush);padding:2px 6px;border-radius:6px;font-size:.85em}
   var rpc = function (fn, args) { return api('rpc/' + fn, args); };
   var missing = function (e) { return e && (e.status === 404 || /PGRST202|42883|42P01/.test(e.code || '') || /Could not find|does not exist|schema cache/i.test(e.message)); };
 
-  function show(v) { ['v-login', 'v-setup', 'v-app'].forEach(function (x) { $(x).classList.toggle('hide', x !== v); }); }
+  function show(v) { ['v-install', 'v-login', 'v-setup', 'v-app'].forEach(function (x) { $(x).classList.toggle('hide', x !== v); }); }
 
   function loginView(err) {
     show('v-login');
@@ -278,8 +310,17 @@ code{background:var(--blush);padding:2px 6px;border-radius:6px;font-size:.85em}
     var p = $('i-pass').value, b = this.querySelector('button');
     if (!p) return;
     b.disabled = true;
+    // Ask for notification permission inside this tap, so the phone shows its own pop-up right away
+    var permAsk = (pushSupported && Notification.permission === 'default') ? Notification.requestPermission().catch(function () { return 'default'; }) : Promise.resolve(window.Notification ? Notification.permission : 'denied');
+    window.__permAsk = permAsk;
     rpc('precious_admin_check', { p_pass: p }).then(function (r) {
-      if (r === 'ok') { store.set(p, $('i-keep').checked); $('i-pass').value = ''; load(); }
+      if (r === 'ok') {
+        store.set(p, $('i-keep').checked); $('i-pass').value = ''; load();
+        permAsk.then(function (perm) {
+          if (perm === 'granted') autoEnable();
+          else if (perm === 'default' && pushSupported) $('m-alerts').classList.remove('hide');
+        });
+      }
       else loginView(r === 'locked' ? 'Too many wrong attempts. Please wait 15 minutes and try again.' : 'That password is not correct.');
     }).catch(function (e) { if (missing(e)) show('v-setup'); else loginView(e.message); })
       .then(function () { b.disabled = false; });
@@ -298,6 +339,11 @@ code{background:var(--blush);padding:2px 6px;border-radius:6px;font-size:.85em}
       items = res[0] || [];
       settings = {}; (res[1] || []).forEach(function (r) { settings[r.key] = r.value || ''; });
       render(); renderSettings(); refreshPush(); setTimeout(focusHash, 60);
+      try {
+        if (pushSupported && Notification.permission === 'default' && !window.__permAsk && !sessionStorage.getItem('pg_asked')) {
+          sessionStorage.setItem('pg_asked', '1'); $('m-alerts').classList.remove('hide');
+        }
+      } catch (e) {}
     }).catch(function (e) { if (missing(e)) show('v-setup'); else { $('list').innerHTML = '<div class="empty">Could not load: ' + esc(e.message) + '</div>'; } });
   }
 
@@ -475,6 +521,12 @@ code{background:var(--blush);padding:2px 6px;border-radius:6px;font-size:.85em}
         else msg.textContent = 'Test sent to ' + x.j.sent + ' of ' + x.j.devices + ' device(s). It should appear in a few seconds.';
       }).catch(function () { msg.textContent = 'Could not reach the alert service.'; });
   }
+  // Called after sign-in when permission was granted: subscribe silently, then send a test alert
+  function autoEnable() {
+    getSub().then(function (sub) { if (!sub) enablePush(); else saveSub(sub).then(refreshPush); });
+  }
+  $('m-allow').addEventListener('click', function () { $('m-alerts').classList.add('hide'); enablePush(); });
+  $('m-later').addEventListener('click', function () { $('m-alerts').classList.add('hide'); });
   $('b-push-on').addEventListener('click', enablePush);
   $('b-nudge').addEventListener('click', function () { document.querySelector('[data-tab=alerts]').click(); enablePush(); });
   $('b-push-test').addEventListener('click', function () { $('n-msg').textContent = 'Sending…'; testPush(); });
@@ -487,7 +539,34 @@ code{background:var(--blush);padding:2px 6px;border-radius:6px;font-size:.85em}
 
   // ── Install prompt (Android Chrome) ──
   var deferredInstall = null;
-  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferredInstall = e; $('b-install').classList.remove('hide'); });
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  var wantsInstall = /[?&]install\b/.test(location.search) && !standalone;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); deferredInstall = e; $('b-install').classList.remove('hide');
+    var big = $('b-install-big'); big.disabled = false; $('inst-hint').classList.add('hide');
+  });
+  window.addEventListener('appinstalled', function () {
+    deferredInstall = null;
+    $('b-install-big').classList.add('hide'); $('inst-skip').parentNode.classList.add('hide');
+    var ok = $('inst-ok'); ok.innerHTML = '<b>Installed!</b> Open <b>PG Office</b> from your home screen and sign in.'; ok.classList.remove('hide');
+  });
+  $('b-install-big').addEventListener('click', function () {
+    if (!deferredInstall) return;
+    deferredInstall.prompt();
+    deferredInstall.userChoice.then(function (c) { if (c.outcome !== 'accepted') { $('inst-hint').textContent = 'No problem. Tap Install app whenever you are ready.'; $('inst-hint').classList.remove('hide'); } });
+  });
+  $('inst-skip').addEventListener('click', function (e) { e.preventDefault(); history.replaceState(null, '', location.pathname); wantsInstall = false; pass() ? load() : loginView(); });
+  function installView() {
+    show('v-install');
+    setTimeout(function () {
+      if (deferredInstall) return;
+      var h = $('inst-hint'), ua = navigator.userAgent;
+      h.innerHTML = !/Android/i.test(ua) ? 'Please open this link on the Android phone.'
+        : !/Chrome\//.test(ua) || /SamsungBrowser|EdgA|OPR|Firefox/.test(ua) ? 'Please open this link in <b>Chrome</b>.'
+        : 'Already installed? Open <b>PG Office</b> from your home screen. Otherwise tap <b>⋮</b> (top right), then <b>Install app</b>.';
+      h.classList.remove('hide');
+    }, 2500);
+  }
   $('b-install').addEventListener('click', function () { if (deferredInstall) { deferredInstall.prompt(); deferredInstall.userChoice.then(function () { deferredInstall = null; $('b-install').classList.add('hide'); }); } });
   if (window.matchMedia('(display-mode: standalone)').matches) { $('install-tips').innerHTML = '<li>✓ Installed. You are using the app.</li>'; }
 
@@ -499,7 +578,7 @@ code{background:var(--blush);padding:2px 6px;border-radius:6px;font-size:.85em}
   }
   window.addEventListener('hashchange', function () { if (pass()) load(); });
 
-  pass() ? load() : loginView();
+  wantsInstall ? installView() : (pass() ? load() : loginView());
 })();
 </script>
 </body>
