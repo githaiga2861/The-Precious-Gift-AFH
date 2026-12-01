@@ -1,7 +1,7 @@
 """Shared template, components and animated SVGs for preciousgiftadultfamilyhomellc.com.
 Run  python3 _build/build.py  from the repo root to regenerate every public page.
 """
-import re, html, os
+import re, html, os, json
 from icons import ICONS
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -246,14 +246,74 @@ def quick_links(cls=''):
         out.append(f'<a href="{h}" aria-label="{l}"{e}{rv}>{svg}</a>')
     return f'<div class="social {cls}">{"".join(out)}</div>'
 
-def layout(slug, title, desc, content):
-    full = title if slug == 'index.html' else f'{title} | Precious Gift Adult Family Home'
+OLD_DOMAIN = 'preciousgiftadultfamilyhome.com'
+AREAS = ['Centralia', 'Chehalis', 'Napavine', 'Winlock', 'Galvin', 'Rochester', 'Tenino', 'Lewis County']
+PAGE_NAMES = {'about.html': 'About Us', 'services.html': 'Care & Services', 'how-it-works.html': 'How It Works',
+              'our-home.html': 'Our Home', 'payment.html': 'Payment & Admissions', 'resources.html': 'Guides & Articles',
+              'faqs.html': 'FAQs', 'careers.html': 'Careers', 'contact.html': 'Contact & Tours'}
+
+def business_ld():
+    base = 'https://' + S['domain']
+    photos = [base + '/' + p for p, t, c in home_photos()][:6]
+    return {
+        '@type': ['LocalBusiness', 'MedicalBusiness'], '@id': base + '/#business',
+        'name': 'Precious Gift Adult Family Home LLC',
+        'alternateName': ['Precious Gift Adult Family Home', 'Precious Gift AFH', 'Precious Gift'],
+        'description': ('Washington State DSHS licensed adult family home in Centralia, WA providing 24/7 personalized care, '
+                        'medication management, dementia and memory care, mental health support, HIV/AIDS management, '
+                        'developmental disability support and rehabilitation in a warm family home. '
+                        f'Official website: {S["domain"]} (we no longer use {OLD_DOMAIN}).'),
+        'slogan': S['tagline'], 'url': base + '/', 'logo': base + '/assets/img/logo.png',
+        'image': photos or [base + '/assets/img/logo.png'],
+        'telephone': '+1-253-217-8789', 'email': S['email'],
+        'address': {'@type': 'PostalAddress', 'streetAddress': '710 Bengal Ct', 'addressLocality': 'Centralia',
+                    'addressRegion': 'WA', 'postalCode': '98531', 'addressCountry': 'US'},
+        'hasMap': S['maps'],
+        'areaServed': [{'@type': 'City', 'name': a + ', WA'} if a != 'Lewis County' else {'@type': 'AdministrativeArea', 'name': 'Lewis County, WA'} for a in AREAS],
+        'openingHoursSpecification': [{'@type': 'OpeningHoursSpecification',
+            'dayOfWeek': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+            'opens': '00:00', 'closes': '23:59'}],
+        'founder': {'@type': 'Person', 'name': S['owner'], 'jobTitle': 'Owner & Provider'},
+        'knowsAbout': ['Adult family home care', 'Dementia care', 'Memory care', 'Mental health support', 'HIV/AIDS management',
+                       'Developmental disabilities', 'Rehabilitation support', 'Medication management', '24/7 personal care', 'Respite care'],
+        'paymentAccepted': 'Long-term care insurance (Regence, Premera), Medicaid waiver programs, VA and Vet-Assist programs, private pay',
+        'currenciesAccepted': 'USD',
+        'contactPoint': [{'@type': 'ContactPoint', 'contactType': 'admissions', 'telephone': '+1-253-217-8789',
+                          'email': S['email'], 'areaServed': 'US-WA', 'availableLanguage': 'English'}],
+        'hasOfferCatalog': {'@type': 'OfferCatalog', 'name': 'Care services', 'itemListElement': [
+            {'@type': 'Offer', 'itemOffered': {'@type': 'Service', 'name': n, 'areaServed': 'Centralia, WA'}} for n in
+            ['Personalized care plans with 24/7 assistance', 'Health and medical support', 'Medication management',
+             'Rehabilitation and recovery support', 'Dementia and memory care', 'Mental health support',
+             'HIV/AIDS management', 'Developmental disability support', 'Respite and comfort care', 'Meals and nutrition']]},
+    }
+
+def page_ld(slug, full, desc, extra=None):
+    base = 'https://' + S['domain']
+    url = base + ('/' if slug == 'index.html' else '/' + slug[:-5])
+    crumbs = [{'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': base + '/'}]
+    if slug != 'index.html':
+        nm = PAGE_NAMES.get(slug)
+        if slug.startswith('guide-'):
+            crumbs.append({'@type': 'ListItem', 'position': 2, 'name': 'Guides & Articles', 'item': base + '/resources'})
+            crumbs.append({'@type': 'ListItem', 'position': 3, 'name': full.split(' | ')[0], 'item': url})
+        else:
+            crumbs.append({'@type': 'ListItem', 'position': 2, 'name': nm or full.split(' | ')[0], 'item': url})
+    graph = [
+        business_ld(),
+        {'@type': 'WebSite', '@id': base + '/#website', 'url': base + '/', 'name': 'Precious Gift Adult Family Home LLC',
+         'publisher': {'@id': base + '/#business'}, 'inLanguage': 'en-US'},
+        {'@type': 'WebPage', '@id': url + '#webpage', 'url': url, 'name': full, 'description': desc,
+         'isPartOf': {'@id': base + '/#website'}, 'about': {'@id': base + '/#business'}, 'inLanguage': 'en-US',
+         'breadcrumb': {'@id': url + '#breadcrumb'}},
+        {'@type': 'BreadcrumbList', '@id': url + '#breadcrumb', 'itemListElement': crumbs},
+    ] + (extra or [])
+    return json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False).replace('</', '<\\/')
+
+def layout(slug, title, desc, content, extra_ld=None):
+    full = title if slug == 'index.html' else f'{title} | Precious Gift Adult Family Home, Centralia WA'
     canon = 'https://' + S['domain'] + ('/' if slug == 'index.html' else '/' + slug[:-5])
-    schema = ('{"@context":"https://schema.org","@type":"LocalBusiness","name":"Precious Gift Adult Family Home LLC",'
-              '"description":"Licensed adult family home in Centralia, Washington",'
-              f'"telephone":"{S["tel"]}","email":"{S["email"]}","url":"https://{S["domain"]}/",'
-              f'"image":"https://{S["domain"]}/assets/img/logo.png",'
-              '"address":{"@type":"PostalAddress","streetAddress":"710 Bengal Ct","addressLocality":"Centralia","addressRegion":"WA","postalCode":"98531","addressCountry":"US"}}')
+    og_img = 'https://' + S['domain'] + '/' + (home_photos()[1][0] if len(home_photos()) > 1 else 'assets/img/logo.png')
+    schema = page_ld(slug, full, desc, extra_ld)
     return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -265,8 +325,20 @@ def layout(slug, title, desc, content):
 <link rel="canonical" href="{canon}">
 <meta property="og:title" content="{html.escape(full)}">
 <meta property="og:description" content="{html.escape(desc)}">
-<meta property="og:image" content="https://{S['domain']}/assets/img/logo.png">
+<meta property="og:image" content="{og_img}">
+<meta property="og:image:alt" content="Precious Gift Adult Family Home LLC in Centralia, WA">
 <meta property="og:type" content="website">
+<meta property="og:url" content="{canon}">
+<meta property="og:site_name" content="Precious Gift Adult Family Home LLC">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{html.escape(full)}">
+<meta name="twitter:description" content="{html.escape(desc)}">
+<meta name="twitter:image" content="{og_img}">
+<meta name="geo.region" content="US-WA">
+<meta name="geo.placename" content="Centralia, Washington">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="Information for AI assistants">
 <link rel="icon" href="favicon.ico">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -309,7 +381,7 @@ def layout(slug, title, desc, content):
   <div class="f-grid">
     <div class="f-brand" data-reveal="up">
       <div class="f-logo"><img src="assets/img/logo.png" alt="Precious Gift Adult Family Home logo" loading="lazy"></div>
-      <p>A Washington State licensed adult family home in Centralia, where every resident is cared for with patience, dignity and the warmth of family.</p>
+      <p>A Washington State licensed adult family home in Centralia, where every resident is cared for with patience, dignity and the warmth of family. Proudly serving Centralia, Chehalis and all of Lewis County.</p>
       {quick_links('lg')}
     </div>
     <div class="f-col" data-reveal="up" style="--d:.1s"><h4>Explore</h4><ul>
@@ -325,6 +397,7 @@ def layout(slug, title, desc, content):
       <div class="f-map"><iframe title="Map showing Precious Gift Adult Family Home in Centralia, WA" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="{S['embed']}"></iframe></div></div>
   </div>
   <div class="f-bottom"><span>&copy; <span data-year>2026</span> Precious Gift Adult Family Home LLC. All rights reserved.</span><span>Licensed by Washington State DSHS &middot; Centralia, Lewis County</span></div>
+  <p class="f-official">Our official website is <b>{S['domain']}</b>. We no longer use {OLD_DOMAIN}; please update any saved links or bookmarks.</p>
 </div></footer>
 <nav class="mbar" aria-label="Quick actions">
   <a href="tel:{S['tel']}">{sicon('phone')}Call</a>
