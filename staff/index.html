@@ -101,6 +101,9 @@ main{max-width:1180px;margin:0 auto;padding:24px 20px 60px}
 .mcard .btn{width:100%;justify-content:center;padding:13px;margin-top:8px}
 @keyframes ring{0%,100%{transform:rotate(0)}20%{transform:rotate(18deg)}40%{transform:rotate(-14deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}
 #b-install-big{width:100%;justify-content:center;padding:15px;font-size:1rem}
+.tips.batt{margin:0 0 16px;padding-left:22px;color:var(--ink);font-size:.95rem}
+.tips.batt li{margin-bottom:10px}
+.tips .sm{display:block;font-size:.8rem;color:var(--ink3)}
 .nstate{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:12px;background:var(--blush);font-weight:600;color:var(--ink)}
 .nstate.on{background:#ecfdf3;color:#067647}.nstate.off{background:#fff6e6;color:#93370d}
 .nudge{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:18px;border-radius:14px;background:linear-gradient(135deg,#fff,#fff0f0);border:1px solid var(--rose);font-weight:600;color:var(--wine)}
@@ -136,6 +139,22 @@ code{background:var(--blush);padding:2px 6px;border-radius:6px;font-size:.85em}
     <p>We'll notify this phone the moment a family sends a tour request, even when the app is closed.</p>
     <button class="btn main" id="m-allow" type="button">Allow alerts</button>
     <button class="btn" id="m-later" type="button">Not now</button>
+  </div>
+</div>
+
+<!-- Battery tip (shown once, right after alerts are switched on) -->
+<div class="modal hide" id="m-batt" role="dialog" aria-modal="true" aria-labelledby="m-batt-h">
+  <div class="mcard" style="text-align:left">
+    <div class="bell" style="text-align:center">🔋</div>
+    <h2 id="m-batt-h" style="text-align:center">One last step: keep alerts instant</h2>
+    <p style="text-align:center">Phones can delay alerts to save battery. This takes 20 seconds:</p>
+    <ol class="tips batt">
+      <li>Press and hold the <b>Chrome</b> icon on your home screen, then tap <b>App info</b> (ⓘ).</li>
+      <li>Tap <b>Battery</b> <span class="sm">(Samsung: <b>Battery</b>; others: <b>App battery usage</b>)</span></li>
+      <li>Choose <b>Unrestricted</b> <span class="sm">(or turn off <b>Optimise battery usage</b>)</span></li>
+    </ol>
+    <button class="btn main" id="m-batt-done" type="button">Done</button>
+    <button class="btn" id="m-batt-later" type="button">Remind me later</button>
   </div>
 </div>
 
@@ -244,7 +263,8 @@ code{background:var(--blush);padding:2px 6px;border-radius:6px;font-size:.85em}
           <li>Tap the <b>⋮</b> menu (top right), then <b>Install app</b> (or <b>Add to Home screen</b>, then <b>Install</b>).</li>
           <li>Open <b>PG Office</b> from the home screen, sign in, then turn on alerts above.</li>
         </ol>
-        <p class="d" style="margin-top:14px"><b>For alerts to arrive instantly, every time:</b> in the phone's Settings → Apps → <b>Chrome</b> (and <b>PG Office</b> if listed) → Battery → choose <b>Unrestricted</b>, and keep Notifications allowed.</p>
+        <p class="d" style="margin-top:14px"><b>For alerts to arrive instantly, every time</b>, let Chrome run without battery limits.</p>
+        <button class="btn" id="b-batt" type="button">🔋 Show me how</button>
       </div>
     </section>
 
@@ -493,6 +513,7 @@ code{background:var(--blush);padding:2px 6px;border-radius:6px;font-size:.85em}
       if (sub && Notification.permission === 'granted') {
         saveSub(sub).catch(function () {});   // keep the server copy fresh every time the app opens
         setState('on', '✓ Alerts are ON for this phone.'); $('nudge').classList.add('hide');
+        if (!window.__battChecked) { window.__battChecked = 1; setTimeout(function () { if ($('m-alerts').classList.contains('hide')) battTip(); }, 1500); }
       } else { setState('off', 'Alerts are off on this phone.'); $('nudge').classList.remove('hide'); }
       rpc('precious_push_count', { p_pass: pass() }).then(function (n) { if (n != null) $('n-msg').textContent = n === 1 ? '1 device receives alerts.' : n + ' devices receive alerts.'; }).catch(function () {});
     });
@@ -508,7 +529,7 @@ code{background:var(--blush);padding:2px 6px;border-radius:6px;font-size:.85em}
       swReg = r;
       return r.pushManager.getSubscription().then(function (s) { return s || r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(VAPID_PUBLIC) }); });
     }).then(function (sub) { return saveSub(sub); })
-      .then(function (ok) { if (!ok) throw new Error('Could not save. Please sign in again.'); msg.textContent = 'Done! Sending a test alert…'; refreshPush(); return testPush(); })
+      .then(function (ok) { if (!ok) throw new Error('Could not save. Please sign in again.'); msg.textContent = 'Done! Sending a test alert…'; refreshPush(); setTimeout(battTip, 2500); return testPush(); })
       .catch(function (e) { msg.textContent = e.message; refreshPush(); });
   }
   function testPush() {
@@ -525,6 +546,13 @@ code{background:var(--blush);padding:2px 6px;border-radius:6px;font-size:.85em}
   function autoEnable() {
     getSub().then(function (sub) { if (!sub) enablePush(); else saveSub(sub).then(refreshPush); });
   }
+  function battTip(force) {
+    try { if (!force && (localStorage.getItem('pg_batt') === 'done' || !/Android/i.test(navigator.userAgent))) return; } catch (e) {}
+    $('m-batt').classList.remove('hide');
+  }
+  $('m-batt-done').addEventListener('click', function () { try { localStorage.setItem('pg_batt', 'done'); } catch (e) {} $('m-batt').classList.add('hide'); });
+  $('m-batt-later').addEventListener('click', function () { $('m-batt').classList.add('hide'); });
+  $('b-batt').addEventListener('click', function () { battTip(true); });
   $('m-allow').addEventListener('click', function () { $('m-alerts').classList.add('hide'); enablePush(); });
   $('m-later').addEventListener('click', function () { $('m-alerts').classList.add('hide'); });
   $('b-push-on').addEventListener('click', enablePush);
