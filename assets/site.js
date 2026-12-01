@@ -245,5 +245,34 @@
   fitName(); window.addEventListener('resize', fitName);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitName);
 
+  /* ── Seasonal decor: Christmas 1–26 Dec, New Year 27 Dec – 6 Jan, off otherwise.
+        Preview any season with ?season=xmas | newyear | off ── */
+  (function () {
+    var q = (location.search.match(/[?&]season=(\w+)/) || [])[1];
+    var d = new Date(), m = d.getMonth(), day = d.getDate();
+    var s = q || (m === 11 && day <= 26 ? 'xmas' : ((m === 11 && day >= 27) || (m === 0 && day <= 6)) ? 'newyear' : '');
+    if (!s || s === 'off' || (s !== 'xmas' && s !== 'newyear')) return;
+    document.documentElement.classList.add('season-' + s);
+    var colors = s === 'xmas' ? ['#e23b3b', '#2e9e5b', '#f2c14e', '#3f8fe0'] : ['#f2c14e', '#efe6cf', '#d9a441', '#f7dc8a'];
+    function lights(host, pos) {
+      if (!host) return;
+      var w = document.createElement('div'); w.className = 'lights lights-' + pos; w.setAttribute('aria-hidden', 'true');
+      var n = Math.ceil(Math.max(window.screen.width || 0, window.innerWidth, 1400) / 30), h = '';
+      for (var i = 0; i < n; i++) h += '<i style="--c:' + colors[i % colors.length] + ';--tw:' + (1.4 + (i * 7 % 10) / 8).toFixed(2) + 's;--dl:-' + ((i * 0.37) % 2).toFixed(2) + 's"></i>';
+      w.innerHTML = h; host.appendChild(w);
+    }
+    lights(document.querySelector('.topbar'), 'top');
+    lights(document.querySelector('.mbar'), 'bottom');
+    if (reduce) return;
+    var flake = '<svg viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 2l-2 2.5M12 2l2 2.5M12 22l-2-2.5M12 22l2-2.5M3.3 7l3.1.3M3.3 7l1.2 2.9M20.7 17l-3.1-.3M20.7 17l-1.2-2.9M3.3 17l1.2-2.9M3.3 17l3.1-.3M20.7 7l-1.2 2.9M20.7 7l-3.1.3"/></svg>';
+    var spark = '<svg viewBox="0 0 24 24"><path d="M12 1.5c.6 5.4 2.1 8.9 10.5 10.5-8.4 1.6-9.9 5.1-10.5 10.5C11.4 17.1 9.9 13.6 1.5 12 9.9 10.4 11.4 6.9 12 1.5z"/></svg>';
+    var layer = document.createElement('div'); layer.className = 'flurry flurry-' + s; layer.setAttribute('aria-hidden', 'true');
+    var html = '', N = window.innerWidth < 720 ? 6 : 10;
+    for (var i = 0; i < N; i++) {
+      html += '<i style="left:' + ((i * 41 + 11) % 97) + '%;--s:' + (8 + (i * 5) % 7) + 'px;--t:' + (18 + (i * 7) % 12) + 's;--dl:-' + (i * 3.1).toFixed(1) + 's;--dx:' + ((i % 2 ? 1 : -1) * (20 + i * 4)) + 'px;--o:' + (0.45 + (i % 3) * 0.1).toFixed(2) + '">' + (s === 'xmas' ? flake : spark) + '</i>';
+    }
+    layer.innerHTML = html; document.body.appendChild(layer);
+  })();
+
   $$('[data-year]').forEach(function (y) { y.textContent = new Date().getFullYear(); });
 })();

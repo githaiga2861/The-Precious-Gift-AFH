@@ -667,3 +667,31 @@ h1,h2{letter-spacing:-.015em}
 .area-list svg{width:16px;height:16px;color:var(--coral)}
 .f-official{margin:14px 0 0;font-size:.82rem;color:#d9aab1}
 .f-official b{color:#fff;font-weight:600}
+
+/* ───────── Seasonal decor (added by site.js only in season) ───────── */
+.season-xmas .topbar,.season-newyear .topbar{position:relative;z-index:91}
+.lights{position:absolute;left:0;right:0;height:16px;display:flex;overflow:hidden;pointer-events:none;z-index:3}
+.lights-top{bottom:-13px}
+.lights-bottom{top:-5px}
+.lights i{position:relative;flex:0 0 30px;height:7px;border-bottom:1.5px solid rgba(38,74,52,.8);border-radius:0 0 50% 50%}
+.season-newyear .lights i{border-bottom-color:rgba(150,120,55,.75)}
+.lights i::before{content:"";position:absolute;left:50%;top:6px;width:3px;height:2px;margin-left:-1.5px;background:#2b3b30;border-radius:1px}
+.lights i::after{content:"";position:absolute;left:50%;top:8px;width:5px;height:7px;margin-left:-2.5px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:var(--c);box-shadow:0 0 5px 1px var(--c);animation:twinkle var(--tw) ease-in-out var(--dl) infinite alternate}
+@keyframes twinkle{from{opacity:1}to{opacity:.35;box-shadow:0 0 1px 0 var(--c)}}
+
+.flurry{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.flurry i{position:absolute;top:-24px;width:var(--s);height:var(--s);opacity:0;animation:fall var(--t) linear var(--dl) infinite}
+.flurry svg{display:block;width:100%;height:100%;overflow:visible}
+.flurry-xmas path{fill:none;stroke:#8fb8dc;stroke-width:1.8;stroke-linecap:round}
+.flurry-newyear path{fill:#d9a441}
+@keyframes fall{0%{transform:translate(0,0) rotate(0);opacity:0}8%{opacity:var(--o)}88%{opacity:var(--o)}100%{transform:translate(var(--dx),calc(100vh + 40px)) rotate(200deg);opacity:0}}
+
+/* Menu button as a little Christmas tree */
+.season-xmas .burger span{width:14px;left:15.5px;background:#2e8b57}
+.season-xmas .burger span::before{width:8px;left:3px;background:#2e8b57}
+.season-xmas .burger span::after{width:20px;left:-3px;background:#2e8b57}
+.season-xmas .burger::before{content:"";position:absolute;left:50%;top:6px;width:9px;height:9px;margin-left:-4.5px;background:#f2c14e;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);animation:twinkle 1.6s ease-in-out infinite alternate;--c:#f2c14e}
+.season-xmas .burger::after{content:"";position:absolute;left:50%;top:33px;width:4px;height:5px;margin-left:-2px;background:#8a5a3b;border-radius:1px}
+
+@media (prefers-reduced-motion:reduce){.flurry{display:none}.lights i::after{animation:none}}
+@media print{.flurry,.lights{display:none}}
