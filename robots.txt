@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /staff/
+Disallow: /app
 Disallow: /supabase/
 
 Sitemap: https://preciousgiftadultfamilyhomellc.com/sitemap.xml
