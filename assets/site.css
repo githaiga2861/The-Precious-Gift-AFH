@@ -695,3 +695,20 @@ h1,h2{letter-spacing:-.015em}
 
 @media (prefers-reduced-motion:reduce){.flurry{display:none}.lights i::after{animation:none}}
 @media print{.flurry,.lights{display:none}}
+
+/* Seasonal greetings */
+.greet{display:inline-flex;align-items:center;gap:9px;margin-bottom:16px;padding:7px 16px 7px 10px;border-radius:999px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-sm);font-size:.86rem;font-weight:600;color:var(--wine);position:relative;overflow:hidden;animation:greetIn 1s var(--ease) .3s both}
+.greet::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.85) 50%,transparent 70%);transform:translateX(-100%);animation:shine 5s ease-in-out 1.5s infinite}
+.greet svg{width:20px;height:20px;flex-shrink:0}
+.greet-xmas svg path{fill:#2e8b57}.greet-xmas svg .st{fill:#f2c14e}
+.greet-newyear svg path{fill:#d9a441}
+.f-greet{display:flex;align-items:center;justify-content:center;gap:8px;margin:16px 0 0;font-size:.9rem;color:#fff;font-family:var(--serif);font-style:italic}
+.f-greet svg{width:18px;height:18px;flex-shrink:0}
+.season-xmas .f-greet svg path{fill:#7fd1a1}.season-xmas .f-greet svg .st{fill:#f2c14e}
+.season-newyear .f-greet svg path{fill:#f2c14e}
+@keyframes greetIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@keyframes shine{0%,60%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+@media (max-width:1024px){.hero-copy .greet{margin-left:auto;margin-right:auto}}
+@media (max-width:720px){.greet{font-size:.78rem;padding:6px 12px 6px 8px}.f-greet{font-size:.82rem;text-align:left}}
+.greet em{font-style:normal}
+@media (max-width:720px){.greet em{display:none}}
