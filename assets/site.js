@@ -258,7 +258,7 @@
       if (!host) return;
       var w = document.createElement('div'); w.className = 'lights lights-' + pos; w.setAttribute('aria-hidden', 'true');
       var n = Math.ceil(Math.max(window.screen.width || 0, window.innerWidth, 1400) / 30), h = '';
-      for (var i = 0; i < n; i++) h += '<i style="--c:' + colors[i % colors.length] + ';--tw:' + (1.4 + (i * 7 % 10) / 8).toFixed(2) + 's;--dl:-' + ((i * 0.37) % 2).toFixed(2) + 's"></i>';
+      for (var i = 0; i < n; i++) h += '<i style="--c:' + colors[i % colors.length] + ';--dl:' + (((i * 0.12) % 3) - 3).toFixed(2) + 's"></i>';
       w.innerHTML = h; host.appendChild(w);
     }
     /* Seasonal greetings */
