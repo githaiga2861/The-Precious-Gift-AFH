@@ -154,8 +154,8 @@
   });
 
   /* ── Supabase: visitors can only ADD a tour request and READ public settings ── */
-  var SB_URL = 'https://gahpknuytncgtvmzvipj.supabase.co';
-  var SB_KEY = 'sb_publishable_TruCt22sBT6Uk7wsJKQRCg_zGtwi5CC';
+  var SB_URL = 'https://gkmvglzjrsneqkrlvohp.supabase.co';
+  var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdrbXZnbHpqcnNuZXFrcmx2b2hwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ2OTU0NTMsImV4cCI6MjA5MDI3MTQ1M30.bcGB06-v9xmJmgkY-4KbnHPgi13qP7_ng-BJHifd0UY';
   var OWNER_EMAIL = 'preciousgiftadultfamilyhome@gmail.com';
   function sb(path, opts) {
     opts = opts || {};
@@ -188,7 +188,7 @@
         }).then(function (r) { return r.json(); }).then(function (j) { if (!j || String(j.success) !== 'true') throw new Error('mail'); return true; });
       };
       btn.disabled = true; btn.style.opacity = '.7';
-      var saved = sb('website_inquiries', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(row) })
+      var saved = sb('precious_inquiries', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(row) })
         .then(function (r) { return r.ok; }).catch(function () { return false; });
       var mailed = sendMail().catch(function () { return false; });
       Promise.all([saved, mailed]).then(function (res) {
@@ -207,7 +207,7 @@
   }
 
   /* Announcement bar + availability badge, managed from the back office */
-  sb('website_settings?select=key,value').then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
+  sb('precious_settings?select=key,value').then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
     var S = {}; (rows || []).forEach(function (x) { S[x.key] = x.value || ''; });
     if (S.announcement_enabled === 'true' && S.announcement_text) {
       var bar = document.createElement('div'); bar.className = 'announce'; bar.setAttribute('role', 'note');
