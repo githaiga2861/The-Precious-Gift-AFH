@@ -261,6 +261,26 @@
       for (var i = 0; i < n; i++) h += '<i style="--c:' + colors[i % colors.length] + ';--tw:' + (1.4 + (i * 7 % 10) / 8).toFixed(2) + 's;--dl:-' + ((i * 0.37) % 2).toFixed(2) + 's"></i>';
       w.innerHTML = h; host.appendChild(w);
     }
+    /* Seasonal greetings */
+    var yr = m === 0 ? d.getFullYear() : d.getFullYear() + 1;
+    var G = s === 'xmas'
+      ? { pill: 'Merry Christmas from our family to yours', bar: 'Merry Christmas & Happy Holidays',
+          foot: 'Wishing every resident, family and friend of Precious Gift a peaceful, joy-filled Christmas.',
+          ico: '<svg viewBox="0 0 24 24"><path d="M12 2l2 3.6h-1.2L15.5 10h-1.6l3.1 5H13v3.2h-2V15H7l3.1-5H8.5l2.7-4.4H10z"/><path class="st" d="M12 .6l.5 1.1 1.2.1-.9.8.3 1.2-1.1-.6-1.1.6.3-1.2-.9-.8 1.2-.1z"/></svg>' }
+      : { pill: 'Happy New Year ' + yr + '!<em> Wishing you health &amp; peace</em>', bar: 'Happy New Year ' + yr,
+          foot: 'Thank you for trusting us with your loved ones. Wishing you a healthy, happy ' + yr + '.',
+          ico: '<svg viewBox="0 0 24 24"><path d="M12 1.5c.6 5.4 2.1 8.9 10.5 10.5-8.4 1.6-9.9 5.1-10.5 10.5C11.4 17.1 9.9 13.6 1.5 12 9.9 10.4 11.4 6.9 12 1.5z"/></svg>' };
+    var copy = document.querySelector('.hero-copy');
+    if (copy) {
+      var pill = document.createElement('span'); pill.className = 'greet greet-' + s;
+      pill.innerHTML = G.ico + '<span>' + G.pill + '</span>';
+      copy.insertBefore(pill, copy.firstChild);
+    }
+    var tag = document.querySelector('.tb-tag');
+    if (tag) tag.lastChild.textContent = G.bar;
+    var off = document.querySelector('.f-official');
+    if (off) { var fp = document.createElement('p'); fp.className = 'f-greet'; fp.innerHTML = G.ico + '<span>' + G.foot + '</span>'; off.parentNode.insertBefore(fp, off); }
+
     lights(document.querySelector('.topbar'), 'top');
     lights(document.querySelector('.mbar'), 'bottom');
     if (reduce) return;
