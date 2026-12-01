@@ -7,6 +7,11 @@
 <meta name="theme-color" content="#833947">
 <title>Website Back Office | Precious Gift Adult Family Home LLC</title>
 <link rel="icon" href="../favicon.ico">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PG Office">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -87,6 +92,14 @@ main{max-width:1180px;margin:0 auto;padding:24px 20px 60px}
 .toggle input{width:20px;height:20px;accent-color:var(--wine)}
 .setup{max-width:720px}
 .setup ol{padding-left:20px}.setup li{margin-bottom:8px}
+
+.nstate{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:12px;background:var(--blush);font-weight:600;color:var(--ink)}
+.nstate.on{background:#ecfdf3;color:#067647}.nstate.off{background:#fff6e6;color:#93370d}
+.nudge{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:18px;border-radius:14px;background:linear-gradient(135deg,#fff,#fff0f0);border:1px solid var(--rose);font-weight:600;color:var(--wine)}
+.nudge span{flex:1;min-width:180px}
+.tips{margin:0;padding-left:20px}.tips li{margin-bottom:6px}
+.req.flash{animation:flash 2.4s ease}
+@keyframes flash{0%,40%{box-shadow:0 0 0 4px rgba(227,86,86,.45)}100%{box-shadow:0 6px 18px -14px rgba(131,57,71,.4)}}
 code{background:var(--blush);padding:2px 6px;border-radius:6px;font-size:.85em}
 @media (max-width:860px){.stats{grid-template-columns:repeat(3,1fr)}.edit{grid-template-columns:1fr}.bar .inp{max-width:none;margin-left:0}}
 @media (max-width:520px){.stats{grid-template-columns:repeat(5,1fr);gap:6px}.stat{padding:10px 4px;text-align:center}.stat b{font-size:1.35rem}.stat span{font-size:.62rem;line-height:1.2;display:block}.top img{height:44px}.top .acts .btn span{display:none}}
@@ -102,6 +115,7 @@ code{background:var(--blush);padding:2px 6px;border-radius:6px;font-size:.85em}
     <p>Tour requests and website settings for preciousgiftadultfamilyhomellc.com</p>
     <form id="f-login" autocomplete="on">
       <label class="field"><span>Admin password</span><input class="inp" id="i-pass" type="password" autocomplete="current-password" required></label>
+      <label class="toggle" style="font-weight:500;font-size:.9rem"><input type="checkbox" id="i-keep" checked> Keep me signed in on this device</label>
       <button class="btn main" type="submit">Sign in</button>
       <div class="msg err hide" id="login-err"></div>
     </form>
@@ -136,10 +150,12 @@ code{background:var(--blush);padding:2px 6px;border-radius:6px;font-size:.85em}
     </div>
   </div></header>
   <main>
+    <div class="nudge hide" id="nudge">🔔 <span>Turn on instant alerts so you never miss a tour request.</span><button class="btn main" type="button" id="b-nudge">Turn on</button></div>
     <div class="stats" id="stats"></div>
     <nav class="tabs" role="tablist">
       <button class="tab on" data-tab="requests" type="button">Tour requests<span class="n hide" id="n-new">0</span></button>
       <button class="tab" data-tab="settings" type="button">Website settings</button>
+      <button class="tab" data-tab="alerts" type="button">🔔 Notifications</button>
       <button class="tab" data-tab="account" type="button">Password</button>
     </nav>
 
@@ -175,6 +191,31 @@ code{background:var(--blush);padding:2px 6px;border-radius:6px;font-size:.85em}
       </div>
     </section>
 
+    <section id="t-alerts" class="hide">
+      <div class="panel">
+        <h2>Instant alerts on this phone</h2>
+        <p class="d">Get a notification the moment a family sends a tour request, even when this app is closed.</p>
+        <div class="nstate" id="n-state">Checking…</div>
+        <div class="bar" style="margin:14px 0 0">
+          <button class="btn main" id="b-push-on" type="button">🔔 Turn on alerts for this phone</button>
+          <button class="btn" id="b-push-test" type="button">Send a test alert</button>
+          <button class="btn danger" id="b-push-off" type="button">Turn off on this phone</button>
+        </div>
+        <div class="upd" id="n-msg"></div>
+      </div>
+      <div class="panel">
+        <h2>Install the app</h2>
+        <p class="d">Install the back office on the phone's home screen so it opens like a normal app.</p>
+        <button class="btn main hide" id="b-install" type="button">⤓ Install app</button>
+        <ol class="tips" id="install-tips">
+          <li>Open this page in <b>Chrome</b> on the Android phone.</li>
+          <li>Tap the <b>⋮</b> menu (top right), then <b>Install app</b> (or <b>Add to Home screen</b>, then <b>Install</b>).</li>
+          <li>Open <b>PG Office</b> from the home screen, sign in, then turn on alerts above.</li>
+        </ol>
+        <p class="d" style="margin-top:14px"><b>For alerts to arrive instantly, every time:</b> in the phone's Settings → Apps → <b>Chrome</b> (and <b>PG Office</b> if listed) → Battery → choose <b>Unrestricted</b>, and keep Notifications allowed.</p>
+      </div>
+    </section>
+
     <section id="t-account" class="hide">
       <div class="panel">
         <h2>Change the admin password</h2>
@@ -192,15 +233,19 @@ code{background:var(--blush);padding:2px 6px;border-radius:6px;font-size:.85em}
 <script>
 (function () {
   'use strict';
-  var SB_URL = 'https://gahpknuytncgtvmzvipj.supabase.co';
-  var SB_KEY = 'sb_publishable_TruCt22sBT6Uk7wsJKQRCg_zGtwi5CC';
+  var SB_URL = 'https://gkmvglzjrsneqkrlvohp.supabase.co';
+  var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdrbXZnbHpqcnNuZXFrcmx2b2hwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ2OTU0NTMsImV4cCI6MjA5MDI3MTQ1M30.bcGB06-v9xmJmgkY-4KbnHPgi13qP7_ng-BJHifd0UY';
+  var VAPID_PUBLIC = 'BKxvERDmprCQnzLewC2Z5ZxarvIUFg36NfxFIZsO2mk7oF5p6IJYLeY1ZdbE7XDF3fsX7ocIVDcUfPOJPDLrNSM';
   var KEY = 'pg_web_pass';
   var STATUS = { new: 'New', contacted: 'Contacted', toured: 'Toured', closed: 'Closed' };
   var AVAIL = { accepting: 'Now accepting new residents', limited: 'Limited availability, call us', waitlist: 'Currently full, join our waitlist', hidden: "Don't show a badge" };
   var items = [], settings = {}, filter = 'all', q = '';
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var pass = function () { return sessionStorage.getItem(KEY) || ''; };
+  var store = { get: function () { try { return sessionStorage.getItem(KEY) || localStorage.getItem(KEY) || ''; } catch (e) { return ''; } },
+    set: function (p, keep) { try { sessionStorage.setItem(KEY, p); if (keep) localStorage.setItem(KEY, p); else localStorage.removeItem(KEY); } catch (e) {} },
+    clear: function () { try { sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); } catch (e) {} } };
+  var pass = function () { return store.get(); };
   var when = function (iso) { return new Date(iso).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' (WA time)'; };
   var digits = function (p) { var d = String(p || '').replace(/\D/g, ''); return d.length === 10 ? '1' + d : d; };
 
@@ -233,8 +278,8 @@ code{background:var(--blush);padding:2px 6px;border-radius:6px;font-size:.85em}
     var p = $('i-pass').value, b = this.querySelector('button');
     if (!p) return;
     b.disabled = true;
-    rpc('web_admin_check', { p_pass: p }).then(function (r) {
-      if (r === 'ok') { sessionStorage.setItem(KEY, p); $('i-pass').value = ''; load(); }
+    rpc('precious_admin_check', { p_pass: p }).then(function (r) {
+      if (r === 'ok') { store.set(p, $('i-keep').checked); $('i-pass').value = ''; load(); }
       else loginView(r === 'locked' ? 'Too many wrong attempts. Please wait 15 minutes and try again.' : 'That password is not correct.');
     }).catch(function (e) { if (missing(e)) show('v-setup'); else loginView(e.message); })
       .then(function () { b.disabled = false; });
@@ -245,14 +290,14 @@ code{background:var(--blush);padding:2px 6px;border-radius:6px;font-size:.85em}
     show('v-app');
     $('list').innerHTML = '<div class="empty">Loading…</div>';
     Promise.all([
-      rpc('web_list_inquiries', { p_pass: pass() }),
-      api('website_settings?select=key,value', null, 'GET'),
-      rpc('web_admin_check', { p_pass: pass() })
+      rpc('precious_list_inquiries', { p_pass: pass() }),
+      api('precious_settings?select=key,value', null, 'GET'),
+      rpc('precious_admin_check', { p_pass: pass() })
     ]).then(function (res) {
-      if (res[2] !== 'ok') { sessionStorage.removeItem(KEY); return loginView('Please sign in again.'); }
+      if (res[2] !== 'ok') { store.clear(); return loginView(res[2] === 'locked' ? 'Too many wrong attempts. Please wait 15 minutes.' : 'Please sign in again.'); }
       items = res[0] || [];
       settings = {}; (res[1] || []).forEach(function (r) { settings[r.key] = r.value || ''; });
-      render(); renderSettings();
+      render(); renderSettings(); refreshPush(); setTimeout(focusHash, 60);
     }).catch(function (e) { if (missing(e)) show('v-setup'); else { $('list').innerHTML = '<div class="empty">Could not load: ' + esc(e.message) + '</div>'; } });
   }
 
@@ -313,14 +358,14 @@ code{background:var(--blush);padding:2px 6px;border-radius:6px;font-size:.85em}
     var id = Number(card.getAttribute('data-id')), item = items.filter(function (x) { return x.id === id; })[0];
     if (e.target.closest('.e-save')) {
       var st = card.querySelector('.e-status').value, notes = card.querySelector('.e-notes').value.trim();
-      rpc('web_update_inquiry', { p_pass: pass(), p_id: id, p_status: st, p_notes: notes || null, p_by: 'Admin' }).then(function (ok) {
+      rpc('precious_update_inquiry', { p_pass: pass(), p_id: id, p_status: st, p_notes: notes || null, p_by: 'Admin' }).then(function (ok) {
         if (!ok) throw new Error('Not saved. Please sign in again.');
         item.status = st; item.staff_notes = notes; item.updated_at = new Date().toISOString(); item.updated_by = 'Admin'; render();
       }).catch(function (err) { alert(err.message); });
     }
     if (e.target.closest('.e-del')) {
       if (!confirm('Delete the request from ' + item.name + '? This cannot be undone.')) return;
-      rpc('web_delete_inquiry', { p_pass: pass(), p_id: id }).then(function (ok) {
+      rpc('precious_delete_inquiry', { p_pass: pass(), p_id: id }).then(function (ok) {
         if (!ok) throw new Error('Not deleted. Please sign in again.');
         items = items.filter(function (x) { return x.id !== id; }); render();
       }).catch(function (err) { alert(err.message); });
@@ -335,7 +380,7 @@ code{background:var(--blush);padding:2px 6px;border-radius:6px;font-size:.85em}
   }
   function saveSettings(pairs, out) {
     out.textContent = 'Saving…';
-    Promise.all(pairs.map(function (p) { return rpc('web_set_setting', { p_pass: pass(), p_key: p[0], p_value: p[1], p_by: 'Admin' }); }))
+    Promise.all(pairs.map(function (p) { return rpc('precious_set_setting', { p_pass: pass(), p_key: p[0], p_value: p[1], p_by: 'Admin' }); }))
       .then(function (r) {
         if (r.some(function (x) { return !x; })) throw new Error('Not saved. Please sign in again.');
         pairs.forEach(function (p) { settings[p[0]] = p[1]; });
@@ -355,9 +400,9 @@ code{background:var(--blush);padding:2px 6px;border-radius:6px;font-size:.85em}
     var say = function (t, ok) { m.textContent = t; m.className = 'msg ' + (ok ? 'ok' : 'err'); };
     if (n.length < 8) return say('The new password needs at least 8 characters.');
     if (n !== n2) return say("The new passwords don't match.");
-    rpc('web_change_password', { p_pass: o, p_new: n }).then(function (ok) {
+    rpc('precious_change_password', { p_pass: o, p_new: n }).then(function (ok) {
       if (!ok) return say('Current password is not correct.');
-      sessionStorage.setItem(KEY, n); $('p-old').value = $('p-new').value = $('p-new2').value = '';
+      store.set(n, !!localStorage.getItem(KEY)); $('p-old').value = $('p-new').value = $('p-new2').value = '';
       say('Password changed.', true);
     }).catch(function (err) { say(err.message); });
   });
@@ -366,10 +411,10 @@ code{background:var(--blush);padding:2px 6px;border-radius:6px;font-size:.85em}
   document.querySelector('.tabs').addEventListener('click', function (e) {
     var b = e.target.closest('.tab'); if (!b) return;
     document.querySelectorAll('.tab').forEach(function (t) { t.classList.toggle('on', t === b); });
-    ['requests', 'settings', 'account'].forEach(function (k) { $('t-' + k).classList.toggle('hide', k !== b.getAttribute('data-tab')); });
+    ['requests', 'settings', 'alerts', 'account'].forEach(function (k) { $('t-' + k).classList.toggle('hide', k !== b.getAttribute('data-tab')); });
   });
   $('b-refresh').addEventListener('click', load);
-  $('b-lock').addEventListener('click', function () { sessionStorage.removeItem(KEY); items = []; loginView(); });
+  $('b-lock').addEventListener('click', function () { store.clear(); items = []; loginView(); });
   $('b-csv').addEventListener('click', function () {
     var cols = ['created_at', 'name', 'phone', 'email', 'inquiring_for', 'interest', 'preferred_time', 'message', 'status', 'staff_notes'];
     var csv = [cols.join(',')].concat(items.map(function (i) {
@@ -381,6 +426,78 @@ code{background:var(--blush);padding:2px 6px;border-radius:6px;font-size:.85em}
     document.body.appendChild(a); a.click(); a.remove();
   });
   setInterval(function () { var a = document.activeElement; if (pass() && !document.hidden && !$('v-app').classList.contains('hide') && !(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) load(); }, 5 * 60 * 1000);
+
+  // ── Push alerts ──
+  var swReg = null;
+  var pushSupported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').then(function (r) { swReg = r; refreshPush(); }).catch(function () { refreshPush(); });
+    navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.type === 'precious-push' && pass()) load(); });
+  }
+  function keyBytes(b64) { var s = b64.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var raw = atob(s), a = new Uint8Array(raw.length); for (var i = 0; i < raw.length; i++) a[i] = raw.charCodeAt(i); return a; }
+  function deviceName() { var ua = navigator.userAgent; var m = ua.match(/Android [\d.]+; ([^;)]+)/); return (m ? m[1].replace(/ Build.*/, '') : (/iPhone|iPad/.test(ua) ? 'iPhone/iPad' : /Windows/.test(ua) ? 'Windows PC' : /Mac/.test(ua) ? 'Mac' : 'Device')).slice(0, 60); }
+  function getSub() { return swReg ? swReg.pushManager.getSubscription() : Promise.resolve(null); }
+  function saveSub(sub) { return rpc('precious_save_push', { p_pass: pass(), p_sub: sub.toJSON(), p_device: deviceName() }); }
+  function setState(cls, text) { var el = $('n-state'); el.className = 'nstate ' + cls; el.textContent = text; }
+  function refreshPush() {
+    if (!pass()) return;
+    if (!pushSupported) { setState('off', 'This browser cannot receive alerts. On Android, open this page in Chrome.'); $('nudge').classList.add('hide'); return; }
+    if (Notification.permission === 'denied') { setState('off', 'Notifications are blocked. Allow them in the phone settings for Chrome / PG Office, then reload.'); $('nudge').classList.remove('hide'); return; }
+    getSub().then(function (sub) {
+      if (sub && Notification.permission === 'granted') {
+        saveSub(sub).catch(function () {});   // keep the server copy fresh every time the app opens
+        setState('on', '✓ Alerts are ON for this phone.'); $('nudge').classList.add('hide');
+      } else { setState('off', 'Alerts are off on this phone.'); $('nudge').classList.remove('hide'); }
+      rpc('precious_push_count', { p_pass: pass() }).then(function (n) { if (n != null) $('n-msg').textContent = n === 1 ? '1 device receives alerts.' : n + ' devices receive alerts.'; }).catch(function () {});
+    });
+  }
+  function enablePush() {
+    var msg = $('n-msg');
+    if (!pushSupported) { msg.textContent = 'Open this page in Chrome on the Android phone to turn on alerts.'; return; }
+    msg.textContent = 'Turning on…';
+    Notification.requestPermission().then(function (perm) {
+      if (perm !== 'granted') throw new Error('Notifications were not allowed. Tap Allow when the phone asks.');
+      return (swReg ? Promise.resolve(swReg) : navigator.serviceWorker.ready);
+    }).then(function (r) {
+      swReg = r;
+      return r.pushManager.getSubscription().then(function (s) { return s || r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(VAPID_PUBLIC) }); });
+    }).then(function (sub) { return saveSub(sub); })
+      .then(function (ok) { if (!ok) throw new Error('Could not save. Please sign in again.'); msg.textContent = 'Done! Sending a test alert…'; refreshPush(); return testPush(); })
+      .catch(function (e) { msg.textContent = e.message; refreshPush(); });
+  }
+  function testPush() {
+    var msg = $('n-msg');
+    return fetch(SB_URL + '/functions/v1/precious-push', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ test: true, pass: pass() }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j, status: r.status }; }); })
+      .then(function (x) {
+        if (x.status === 404) msg.textContent = 'The alert service is not set up yet (Supabase Edge Function "precious-push").';
+        else if (!x.ok) msg.textContent = 'Test failed: ' + (x.j.error || x.status);
+        else msg.textContent = 'Test sent to ' + x.j.sent + ' of ' + x.j.devices + ' device(s). It should appear in a few seconds.';
+      }).catch(function () { msg.textContent = 'Could not reach the alert service.'; });
+  }
+  $('b-push-on').addEventListener('click', enablePush);
+  $('b-nudge').addEventListener('click', function () { document.querySelector('[data-tab=alerts]').click(); enablePush(); });
+  $('b-push-test').addEventListener('click', function () { $('n-msg').textContent = 'Sending…'; testPush(); });
+  $('b-push-off').addEventListener('click', function () {
+    getSub().then(function (sub) {
+      if (!sub) return refreshPush();
+      return rpc('precious_remove_push', { p_pass: pass(), p_endpoint: sub.endpoint }).then(function () { return sub.unsubscribe(); }).then(function () { $('n-msg').textContent = 'Alerts turned off on this phone.'; refreshPush(); });
+    }).catch(function (e) { $('n-msg').textContent = e.message; });
+  });
+
+  // ── Install prompt (Android Chrome) ──
+  var deferredInstall = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferredInstall = e; $('b-install').classList.remove('hide'); });
+  $('b-install').addEventListener('click', function () { if (deferredInstall) { deferredInstall.prompt(); deferredInstall.userChoice.then(function () { deferredInstall = null; $('b-install').classList.add('hide'); }); } });
+  if (window.matchMedia('(display-mode: standalone)').matches) { $('install-tips').innerHTML = '<li>✓ Installed. You are using the app.</li>'; }
+
+  // Open the request a notification pointed to
+  function focusHash() {
+    var m = location.hash.match(/^#req-(\d+)/); if (!m) return;
+    var el = document.querySelector('.req[data-id="' + m[1] + '"]');
+    if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('flash'); history.replaceState(null, '', location.pathname); }
+  }
+  window.addEventListener('hashchange', function () { if (pass()) load(); });
 
   pass() ? load() : loginView();
 })();
