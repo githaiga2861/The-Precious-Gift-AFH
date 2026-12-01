@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var heartMini = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2.1 0 3.9 1.2 5.4 3.2 1.5-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg>';
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
   /* Split headings into words that rise in one after another */
@@ -152,7 +153,18 @@
     if (lb && lb.classList.contains('open')) { if (e.key === 'ArrowRight') show(idx + 1); if (e.key === 'ArrowLeft') show(idx - 1); }
   });
 
-  /* Tour request form: sends by email through FormSubmit, falls back to the visitor's email app */
+  /* ── Supabase: visitors can only ADD a tour request and READ public settings ── */
+  var SB_URL = 'https://gahpknuytncgtvmzvipj.supabase.co';
+  var SB_KEY = 'sb_publishable_TruCt22sBT6Uk7wsJKQRCg_zGtwi5CC';
+  var OWNER_EMAIL = 'preciousgiftadultfamilyhome@gmail.com';
+  function sb(path, opts) {
+    opts = opts || {};
+    opts.headers = Object.assign({ apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, opts.headers || {});
+    return fetch(SB_URL + '/rest/v1/' + path, opts);
+  }
+  var escH = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+
+  /* Tour request form: saved to the back office + email alert; email app as last resort */
   var form = document.querySelector('#tour-form');
   if (form) {
     var started = Date.now();
@@ -164,25 +176,52 @@
       if (!name || (!phone && !email)) { ok.textContent = 'Please enter your name and a phone number or email so we can reach you.'; ok.style.display = 'block'; return; }
       if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { ok.textContent = 'Please check your email address.'; ok.style.display = 'block'; return; }
       if (v('_honey') || Date.now() - started < 2500) { form.reset(); ok.textContent = 'Thank you! We\'ll be in touch soon.'; ok.style.display = 'block'; return; }
-      var data = { name: name, phone: phone, email: email, inquiring_for: v('who'), care_interest: v('interest'),
-        preferred_tour_time: v('when'), message: v('message'), _subject: 'Tour request from ' + name + ' (website)', _template: 'table', _captcha: 'false' };
+      var row = { name: name.slice(0, 120), phone: phone.slice(0, 40) || null, email: email.slice(0, 160) || null,
+        inquiring_for: v('who').slice(0, 80) || null, interest: v('interest').slice(0, 80) || null,
+        preferred_time: v('when').slice(0, 120) || null, message: v('message').slice(0, 4000) || null, page: location.pathname.slice(0, 120) };
+      var mailData = { name: name, phone: phone, email: email, inquiring_for: v('who'), care_interest: v('interest'),
+        preferred_tour_time: v('when'), message: v('message'),
+        _subject: 'New tour request from ' + name + ' (website)', _template: 'table', _captcha: 'false' };
+      var sendMail = function () {
+        return fetch('https://formsubmit.co/ajax/' + OWNER_EMAIL, {
+          method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(mailData)
+        }).then(function (r) { return r.json(); }).then(function (j) { if (!j || String(j.success) !== 'true') throw new Error('mail'); return true; });
+      };
       btn.disabled = true; btn.style.opacity = '.7';
-      fetch('https://formsubmit.co/ajax/preciousgiftadultfamilyhome@gmail.com', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data)
-      }).then(function (r) { return r.json(); }).then(function (j) {
-        if (!j || String(j.success) !== 'true') throw new Error('not sent');
+      var saved = sb('website_inquiries', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(row) })
+        .then(function (r) { return r.ok; }).catch(function () { return false; });
+      var mailed = sendMail().catch(function () { return false; });
+      Promise.all([saved, mailed]).then(function (res) {
+        if (!res[0] && !res[1]) throw new Error('not sent');
         form.reset();
-        ok.innerHTML = '<b>Thank you, ' + name.split(' ')[0].replace(/[<>&"]/g, '') + '!</b> Your request has reached our team. We\'ll call or email you soon to arrange your visit. For anything urgent, call (253) 217-8789.';
+        ok.innerHTML = '<b>Thank you, ' + escH(name.split(' ')[0]) + '!</b> Your request has reached our team. We\'ll call or email you soon to arrange your visit. For anything urgent, call (253) 217-8789.';
         ok.style.display = 'block';
       }).catch(function () {
         var lines = ['Name: ' + name, 'Phone: ' + phone, 'Email: ' + email, 'Inquiring for: ' + (v('who') || '-'),
           'Care interest: ' + (v('interest') || '-'), 'Preferred tour time: ' + (v('when') || '-'), '', v('message')];
-        window.location.href = 'mailto:preciousgiftadultfamilyhome@gmail.com?subject=' + encodeURIComponent('Tour request from ' + name) + '&body=' + encodeURIComponent(lines.join('\n'));
+        window.location.href = 'mailto:' + OWNER_EMAIL + '?subject=' + encodeURIComponent('Tour request from ' + name) + '&body=' + encodeURIComponent(lines.join('\n'));
         ok.textContent = 'Your email app has opened with your message ready. Press send there, or call us at (253) 217-8789.';
         ok.style.display = 'block';
       }).then(function () { btn.disabled = false; btn.style.opacity = ''; });
     });
   }
+
+  /* Announcement bar + availability badge, managed from the back office */
+  sb('website_settings?select=key,value').then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
+    var S = {}; (rows || []).forEach(function (x) { S[x.key] = x.value || ''; });
+    if (S.announcement_enabled === 'true' && S.announcement_text) {
+      var bar = document.createElement('div'); bar.className = 'announce'; bar.setAttribute('role', 'note');
+      bar.innerHTML = '<div class="wrap"><span>' + heartMini + escH(S.announcement_text) + '</span><a href="' + (document.querySelector('a[href="contact"]') ? 'contact' : 'contact.html') + '">Contact us</a></div>';
+      document.body.insertBefore(bar, document.body.firstChild);
+    }
+    var labels = { accepting: 'Now accepting new residents', limited: 'Limited availability, call us', waitlist: 'Currently full, join our waitlist' };
+    var lab = labels[S.availability_status];
+    $$('[data-avail]').forEach(function (el) {
+      if (!lab) return;
+      el.querySelector('span').textContent = lab;
+      el.classList.add('is-' + S.availability_status); el.hidden = false;
+    });
+  }).catch(function () {});
 
   /* Hero slideshow */
   $$('[data-slides]').forEach(function (box) {

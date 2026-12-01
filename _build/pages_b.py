@@ -43,7 +43,8 @@ resources = page_hero("Guides &amp; Articles","Resources for families","Guides t
 FAQ_GROUPS = [
  ("About our home", [
   ("What is an adult family home?","An adult family home (AFH) is a residential home licensed by Washington State DSHS to provide room, board, personal care and supervision to a small number of adults. It offers the safety of professional care with the feel of a real home."),
-  ("Where are you located?",f"We are at {S['addr1']}, {S['addr2']}, in a quiet residential neighborhood in Lewis County."),
+  ("Where are you located?",f"We are at {S['addr1']}, {S['addr2']}, in a quiet residential neighborhood in Lewis County. We welcome residents and families from Centralia, Chehalis, Napavine, Winlock, Rochester, Tenino and across Lewis and Thurston counties."),
+  ("Did your website address change?",f"Yes. Our official website is now {S['domain']}. We no longer use {OLD_DOMAIN}, so please update any saved links or bookmarks. Our phone number, (253) 217-8789, and our address have not changed."),
   ("How many residents live in the home?","Adult family homes in Washington care for a small number of residents, which means more personal attention for each person. Call us for current room availability."),
   ("What is the home like?","A bright, single-story home with a ramp entrance, open living and dining areas, a spotless kitchen, peaceful bedrooms, a covered patio and a fenced back deck. See Our Home for photos."),
   ("Are you licensed?","Yes. Precious Gift is licensed by the Washington State Department of Social and Health Services (DSHS) as an adult family home. You can look up any licensed home, including ours, on the DSHS Adult Family Home Locator.")]),
@@ -96,7 +97,8 @@ contact = page_hero("Contact","Contact &amp; tours","We'd love to <em>hear from 
 <section class="section"><div class="wrap contact-grid">
   <div>
     <span class="eyebrow" data-reveal="up">Get in touch</span>
-    <h2 data-split style="margin:14px 0 26px">Talk to a <em>real person</em></h2>
+    <h2 data-split style="margin:14px 0 18px">Talk to a <em>real person</em></h2>
+    <span class="avail" data-avail hidden style="margin-bottom:22px"><i></i><span></span></span>
     <div class="c-cards">
       <a class="c-card" href="tel:{S['tel']}" data-reveal="up" data-draw><div class="ico-badge">{icon("phone")}</div><div><small>Call</small><b>{S['phone']}</b><p>The quickest way to reach us</p></div></a>
       <a class="c-card" href="{S['wa']}" target="_blank" rel="noopener" data-reveal="up" data-draw style="--d:.08s"><div class="ico-badge wa">{WA_SVG}</div><div><small>WhatsApp</small><b>{S['phone']}</b><p>Message us anytime</p></div></a>
@@ -122,6 +124,8 @@ contact = page_hero("Contact","Contact &amp; tours","We'd love to <em>hear from 
   </form>
 </div></section>
 <section class="section" style="padding-top:0"><div class="wrap">
+  <div class="areas" data-reveal="up"><h3>Proudly serving families across <em>Lewis County</em></h3>
+    <div class="area-list">{''.join(f'<span>{sicon("pin")}{a}</span>' for a in AREAS)}</div></div>
   <div class="map" data-reveal="zoom"><iframe title="Map of Precious Gift Adult Family Home, 710 Bengal Ct, Centralia WA" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="{S['embed']}"></iframe></div>
 </div></section>
 '''

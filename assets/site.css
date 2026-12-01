@@ -650,3 +650,20 @@ h1,h2{letter-spacing:-.015em}
 /* Smaller floating hero logo */
 .hero-logo{width:clamp(140px,13vw,190px);padding:14px 16px;border-radius:22px}
 @media (max-width:720px){.hero-logo{width:112px;padding:10px 11px;border-radius:16px;left:-4px;bottom:28px}}
+/* Announcement bar + availability badge (managed in the back office) */
+.announce{background:linear-gradient(90deg,var(--coral),var(--wine));color:#fff;font-size:.9rem;font-weight:500}
+.announce .wrap{display:flex;align-items:center;justify-content:center;gap:16px;min-height:40px;padding:8px 0;flex-wrap:wrap;text-align:center}
+.announce span{display:inline-flex;align-items:center;gap:8px}
+.announce svg{width:14px;height:14px;fill:#fff;flex-shrink:0}
+.announce a{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.avail[hidden]{display:none!important}
+.avail.is-limited i{background:#e8a23a;animation:none}
+.avail.is-waitlist i{background:var(--coral);animation:none}
+/* Areas served + official-domain note */
+.areas{text-align:center;margin-bottom:34px}
+.areas h3{font-size:1.5rem;margin-bottom:16px}
+.area-list{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.area-list span{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:999px;background:#fff;border:1px solid var(--line);font-weight:500;font-size:.92rem;color:var(--ink);box-shadow:var(--shadow-sm)}
+.area-list svg{width:16px;height:16px;color:var(--coral)}
+.f-official{margin:14px 0 0;font-size:.82rem;color:#d9aab1}
+.f-official b{color:#fff;font-weight:600}

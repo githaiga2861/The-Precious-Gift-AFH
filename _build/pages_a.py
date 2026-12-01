@@ -88,6 +88,7 @@ home = f'''
       <p class="lead" data-reveal="blur" style="--d:.55s">Nestled in Centralia, Washington, Precious Gift is more than a place to live. It's a place to belong. We lovingly nurture each resident with personalized care, heartfelt compassion and unwavering dignity, in a true home where comfort, connection and peace fill every day.</p>
       <div class="btn-row" data-reveal="up" style="--d:.8s">{btn("Schedule a Tour","contact.html")}{btn("Tour Our Home","our-home.html","line","eye")}</div>
       <div class="trust">
+        <span class="avail" data-avail hidden><i></i><span></span></span>
         <span class="chip" data-reveal="up" style="--d:1s">{sicon("shield")}DSHS Licensed</span>
         <span class="chip" data-reveal="up" style="--d:1.1s">{sicon("clock")}24/7 Caregivers</span>
         <span class="chip" data-reveal="up" style="--d:1.2s">{sicon("heart")}Dementia &amp; Mental Health</span>
